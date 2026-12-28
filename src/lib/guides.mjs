@@ -152,3 +152,31 @@ export const GUIDES = [
       ] },
   }),
 ];
+
+/** Short answers for the home page. The facts come from the guides above: check and change them together. */
+export const FAQ = {
+  ar: [
+    ['ما هو الأوسبيلدونغ؟', 'الأوسبيلدونغ (_Ausbildung_) هو التدريب المهني الألماني: تتعلم مهنة في شركة وفي مدرسة مهنية، وتحصل في النهاية على شهادة معترف بها. تدوم معظم المهن من سنتين إلى ثلاث سنوات ونصف. [كيف يعمل الأوسبيلدونغ](/ratgeber/ausbildung-in-deutschland/)'],
+    ['كم راتب الأوسبيلدونغ في ألمانيا؟', 'في التدريب المزدوج لا يقل الراتب في السنة الأولى عن 764 € في الشهر قبل الخصومات لمن يبدأ في 2027. كثير من الشركات تدفع أكثر، ويرتفع الراتب كل سنة. [الرواتب حسب المجال](/ratgeber/verguetung/)'],
+    ['ما مستوى اللغة الألمانية المطلوب؟', 'مستوى B1 في العادة. بعض المهن والمدارس يطلب B2، وخصوصًا في الصحة. [شروط اللغة والفيزا](/ratgeber/visum/)'],
+    ['هل أحتاج إلى فيزا من المغرب أو الجزائر أو تونس أو مصر؟', 'نعم، تحتاج إلى فيزا وطنية قبل السفر. هناك فيزا لمن لديه عقد تدريب، وفيزا للبحث عن مكان تدريب لمن هو أقل من 35 سنة. [فيزا الأوسبيلدونغ](/ratgeber/visum/)'],
+    ['متى أقدّم طلبي؟', 'تبدأ أغلب التدريبات في أغسطس أو سبتمبر، وكثير من الشركات يختار المتدربين قبل ذلك بأشهر، وأحيانًا قبل سنة. ابدأ مبكرًا لأن اللغة والفيزا تحتاجان وقتًا. [ملف التقديم](/ratgeber/bewerbung/)'],
+    ['هل أدفع مقابل عقد التدريب؟', 'لا. في التدريب المزدوج، الاتفاق على أن يدفع المتدرب مقابل تدريبه باطل قانونًا، ولا أحد يستطيع أن يضمن لك الفيزا. [علامات الاحتيال](/ratgeber/bewerbung/)'],
+  ],
+  fr: [
+    ["C'est quoi une Ausbildung ?", "C'est la formation professionnelle allemande : tu apprends un métier en entreprise et à l'école professionnelle, et tu obtiens un diplôme reconnu. La plupart durent de deux ans à trois ans et demi. [Comment ça marche](/ratgeber/ausbildung-in-deutschland/)"],
+    ['Quel est le salaire pendant une Ausbildung ?', "En alternance, au moins 764 € brut par mois la première année pour un début en 2027. Beaucoup d'entreprises paient plus, et le salaire augmente chaque année. [Salaires par domaine](/ratgeber/verguetung/)"],
+    ["Quel niveau d'allemand faut-il ?", 'En règle générale B1. Certains métiers et écoles exigent B2, surtout dans la santé. [Langue et visa](/ratgeber/visum/)'],
+    ["Faut-il un visa depuis le Maroc, l'Algérie, la Tunisie ou l'Égypte ?", "Oui, un visa national avant le départ. Il existe un visa avec contrat de formation et un visa pour chercher une place, réservé aux moins de 35 ans. [Visa Ausbildung](/ratgeber/visum/)"],
+    ['Quand postuler ?', "La plupart des formations commencent en août ou en septembre, et beaucoup d'entreprises choisissent leurs apprentis des mois à l'avance, parfois un an. Commence tôt : la langue et le visa prennent du temps. [Dossier de candidature](/ratgeber/bewerbung/)"],
+    ['Faut-il payer pour un contrat ?', "Non. En alternance, un accord qui fait payer l'apprenti pour sa formation est nul selon la loi, et personne ne peut garantir un visa. [Signes d'arnaque](/ratgeber/bewerbung/)"],
+  ],
+  de: [
+    ['Was ist eine Ausbildung?', 'Du lernst einen Beruf im Betrieb und in der Berufsschule und machst am Ende einen anerkannten Abschluss. Die meisten Ausbildungen dauern zwei bis dreieinhalb Jahre. [Ablauf und Arten](/ratgeber/ausbildung-in-deutschland/)'],
+    ['Wie viel verdient man in der Ausbildung?', 'In der dualen Ausbildung mindestens 764 € brutto im Monat im ersten Jahr, wenn sie 2027 beginnt. Viele Betriebe zahlen mehr, und die Vergütung steigt jedes Jahr. [Vergütung nach Bereich](/ratgeber/verguetung/)'],
+    ['Welches Deutschniveau brauche ich?', 'In der Regel B1. Manche Berufe und Schulen verlangen B2, vor allem im Gesundheitsbereich. [Sprache und Visum](/ratgeber/visum/)'],
+    ['Brauche ich ein Visum aus Marokko, Algerien, Tunesien oder Ägypten?', 'Ja, ein nationales Visum vor der Reise. Es gibt eines mit Ausbildungsvertrag und eines zur Suche nach einem Ausbildungsplatz, das nur für Menschen unter 35 Jahren gilt. [Ausbildungsvisum](/ratgeber/visum/)'],
+    ['Wann soll ich mich bewerben?', 'Die meisten Ausbildungen beginnen im August oder September. Viele Betriebe wählen ihre Azubis Monate vorher aus, manche schon ein Jahr früher. [Bewerbung Schritt für Schritt](/ratgeber/bewerbung/)'],
+    ['Muss ich für einen Vertrag bezahlen?', 'Nein. In der dualen Ausbildung ist eine Vereinbarung nichtig, nach der Azubis für ihre Ausbildung zahlen, und niemand kann ein Visum garantieren. [Warnzeichen](/ratgeber/bewerbung/)'],
+  ],
+};

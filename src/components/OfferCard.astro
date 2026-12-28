@@ -2,6 +2,7 @@
 // The search page fills a copy of this card in the browser: keep its class names in step (suche.astro).
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import Title from './Title.astro';
 import { useLang } from '../lib/i18n.mjs';
 const { o, h: H = 'h3' } = Astro.props;
 const L = useLang(Astro.url), { t } = L;
@@ -12,7 +13,7 @@ const job = L.gloss(o.profession) ?? o.profession;
     {o.city && <span class="pin"><Icon name="pin" /><bdi>{o.city}</bdi></span>}</div>
   <Logo offer={o} />
   <div class="body">
-    <H class="name"><a href={L.url(o.url)}><bdi lang="de">{o.title}</bdi></a></H>
+    <H class="name"><a href={L.url(o.url)}><bdi lang="de"><Title text={o.title} /></bdi></a></H>
     <p class="by"><bdi>{o.company}</bdi></p>
     <ul class="chips">{job && <li class="job"><Icon name="work" /><bdi>{job}</bdi></li>}{o.start && <li class="start"><Icon name="date" />{L.date(o.start)}</li>}</ul>
   </div>

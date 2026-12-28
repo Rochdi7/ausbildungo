@@ -11,8 +11,11 @@ if (!existsSync(FILE)) throw new Error('data/offers.json is missing: run "npm ru
 
 const clean = (v) => (v ? plain(v) : null);
 
+// portals sometimes put a date, "N/A" or a heading where the city belongs
+const place = (v) => { const s = clean(v); return s && !/^(n\/?a|stellenmarkt|deutschland|bundesweit|unbekannt|-+)$|\d{4}|^\d/i.test(s) ? s : null; };
+
 function shape(o) {
-  const title = clean(o.title) || 'Ausbildung', company = clean(o.company), city = clean(o.city);
+  const title = clean(o.title) || 'Ausbildung', company = clean(o.company), city = place(o.city);
   const full = plain(o.description);
   // description often already contains these sections: show each text once
   const extra = [['Aufgaben', o.responsibilities], ['Anforderungen', o.requirements], ['Leistungen', o.benefits]]

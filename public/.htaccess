@@ -8,6 +8,12 @@ AddType font/woff2 .woff2
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # one address per page: www → bare domain, straight to https
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+  # where many tools look first; robots.txt names the real address
+  RewriteRule ^sitemap\.xml$ https://%{HTTP_HOST}/sitemap-index.xml [L,R=301]
   # http → https (the second condition: HTTPS already ended at a CDN in front of the server)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https

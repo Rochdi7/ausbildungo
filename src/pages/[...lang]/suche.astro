@@ -9,7 +9,8 @@ import { langPaths, useLang } from '../../lib/i18n.mjs';
 export const getStaticPaths = langPaths;
 const L = useLang(Astro.url), { t } = L;
 const states = regions.map((r) => [r.name, L.region(r.name)]).sort((a, b) => a[1].localeCompare(b[1], L.lang));
-const full = offers.find((o) => o.logo && o.pay && o.start && o.city && o.company && o.profession) ?? offers[0];
+// The card the script copies: every part must be there, whatever the stored offers contain
+const full = { id: 0, url: '/', title: 'Ausbildung', company: 'Firma', city: 'Berlin', profession: 'Koch/Köchin', start: 'August 2027', sector: 'food', pay: { min_salary: 1000, max_salary: 1000 }, logo: { src: '/brand/icon.svg', width: 160, height: 80 } };
 const trades = Object.entries(Object.groupBy(offers, (o) => o.sector)).map(([key, list]) => [key, list.length]).sort((a, b) => (a[0] === 'city') - (b[0] === 'city') || b[1] - a[1]);
 const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: t.searchFail, noPay: t.noPay, locale: L.locale };
 ---
@@ -34,7 +35,7 @@ const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: 
   </section>
 </Base>
 <script>
-  import { fold, words } from '../../lib/fold.mjs';
+  import { breakable, fold, words } from '../../lib/fold.mjs';
   const STEP = 24, $ = (id: string) => document.getElementById(id)!;
   const text = JSON.parse($('finder').dataset.text!);
   const input = document.querySelector('main input[name=q]') as HTMLInputElement;
@@ -46,7 +47,7 @@ const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: 
     const li = card.cloneNode(true) as HTMLElement, q = (s: string) => li.querySelector(s) as any;
     const put = (box: string, inner: string, value: string) => { if (value) q(inner).textContent = value; else q(box)?.remove(); };
     q('.cover img').src = `/covers/${sector}.svg`; q('.cover img').className = `at${at}`;
-    q('.name a').href = url; q('.name bdi').textContent = title;
+    q('.name a').href = url; q('.name bdi').replaceChildren(...breakable(title).flatMap((part, i) => (i ? [document.createElement('wbr'), part] : [part])));
     put('.by', '.by bdi', company); put('.pin', '.pin bdi', city); put('.job', '.job bdi', job);
     if (start) q('.start').lastChild.textContent = start; else q('.start')?.remove();
     if (pay) q('.pay span').textContent = pay;
@@ -76,7 +77,7 @@ const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: 
       if (sort.value) hits = hits.toSorted((a, b) => b.r[12] - a.r[12]);
       status.textContent = hits.length ? text.found.replace('{n}', hits.length.toLocaleString(text.locale)) : text.none;
       results.replaceChildren(); shown = 0; show();
-    } catch { rows = undefined; status.textContent = text.fail; }
+    } catch (error) { console.error(error); rows = undefined; status.textContent = text.fail; }
   }
   const start = new URLSearchParams(location.search), given = (k: string) => start.get(k) ?? '';
   input.value = given('q'); region.value = given('region'); sort.value = given('sort'); paid.checked = given('paid') === '1';

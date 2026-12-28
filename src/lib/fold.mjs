@@ -4,3 +4,6 @@ export const fold = (s) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, '
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** Typed text → words to look for; the Arabic article is dropped so that both forms match. */
 export const words = (s) => fold(s).split(/\s+/).filter(Boolean).map((w) => (w.length > 4 ? w.replace(/^ال/, '') : w));
+
+/** Parts of a title between which a line may break: after the slash of "Assistent/in", not in "(m/w/d)" */
+export const breakable = (title) => title.split(/(?<=\p{L}{2}\/)(?=\p{L}{2})/u);

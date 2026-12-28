@@ -49,12 +49,13 @@ const versions = Object.keys(LANGS).map((l) => [l, inLang(l).url(missing ? '/' :
   </head>
   <body>
     <a class="skip" href="#inhalt">{t.skip}</a>
-    <header class="top">
+    <header class="top"><div class="top-in">
       <Brand href={L.url('/')} />
-      <nav class="menu" aria-label={t.menu}>{MENU.map(([url, name, icon, ...more]) => <a href={L.url(url)} class:list={{ go: icon === 'search' }} aria-current={here(url, ...more)}><Icon name={icon} />{name}</a>)}</nav>
-      <details class="langs"><summary aria-label={`${t.language}: ${LANGS[L.lang].name}`}><Flag lang={L.lang} /><Icon name="chevron" /></summary>
-        <ul>{versions.map(([l, url]) => <li><a href={url} hreflang={l} lang={l} title={LANGS[l].name} aria-label={LANGS[l].name} aria-current={l === L.lang ? 'true' : undefined}><Flag lang={l} /></a></li>)}</ul></details>
-    </header>
+      <nav class="menu" aria-label={t.menu}>{MENU.map(([url, name, icon, ...more]) => <a href={L.url(url)} class:list={{ go: icon === 'search' }} aria-current={here(url, ...more)}><Icon name={icon} /><span>{name}</span></a>)}</nav>
+      <div class="top-end"><details class="langs"><summary aria-label={`${t.language}: ${LANGS[L.lang].name}`}><Flag lang={L.lang} /><span class="lang-name">{LANGS[L.lang].name}</span><Icon name="chevron" /></summary>
+        <ul>{versions.map(([l, url]) => <li><a href={url} hreflang={l} lang={l} aria-current={l === L.lang ? 'true' : undefined}><Flag lang={l} />{LANGS[l].name}</a></li>)}</ul></details>
+      <a class="find" href={L.url('/suche/')} aria-label={t.search} aria-current={here('/suche/')}><Icon name="search" /><span>{t.search}</span></a></div>
+    </div></header>
     <main id="inhalt" class="wrap">
       {trail.length > 0 && <nav class="crumbs" aria-label={t.crumbs}><ol>{trail.map((c, i) => <li>{i < trail.length - 1 ? <a href={c.url}><bdi>{c.name}</bdi></a> : <span aria-current="page"><bdi>{c.name}</bdi></span>}</li>)}</ol></nav>}
       <slot />

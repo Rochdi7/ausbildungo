@@ -1,0 +1,5 @@
+---
+// A title that breaks after a slash ("Pflegefachassistent/in"), not inside a word
+import { breakable } from '../lib/fold.mjs';
+---
+{breakable(Astro.props.text).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}

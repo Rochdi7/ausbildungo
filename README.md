@@ -27,7 +27,7 @@ With one command, on plans with SSH access: turn on SSH in hPanel, fill in `HOST
 `npm run publish-site`. It replaces the whole folder, and refuses one that holds files from another site.
 Use an SSH key instead of the password if it should run on its own.
 
-`.htaccess` (from `public/`) handles HTTPS, the 404 page, compression and caching.
+`.htaccess` (from `public/`) handles HTTPS, www → bare domain, `/sitemap.xml`, the 404 page, compression and caching.
 
 ## Keep it up to date
 
@@ -44,13 +44,14 @@ An offer that is open again disappears from the API, and from this site with the
 - Offers with under 500 characters of text, copies of the same ad for other places, and profession or city pages with
   fewer than 3 offers stay reachable but are not submitted to search engines (`src/lib/data.mjs`).
 - There is deliberately no `JobPosting` markup: Google allows it only for jobs people can apply for on that page. Add it with a source of open offers.
+- `/llms.txt` (`src/pages/llms.txt.js`) describes the site for AI assistants and is written anew with every build.
 - Offer titles: `src/lib/titles.mjs` (searched words first, about 62 characters, no two alike in one language).
 - Spellings of one profession ("Gärtner/in", "Gärtner / Gärtnerin") share a page: `jobKey` in `src/lib/jobs.mjs`.
 - Profession and place pages show figures counted from their own offers: `src/components/Insights.astro`.
 
 ## Guides
 
-Texts in three languages: `src/lib/guides.mjs`. Check the facts at least every January (minimum pay, visa rules), then change `CHECKED`.
+Texts in three languages: `src/lib/guides.mjs`. Check the facts at least every January (minimum pay, visa rules), then change `CHECKED`. The short answers on the home page (`FAQ`, same file) repeat some of them.
 
 ## Languages
 
