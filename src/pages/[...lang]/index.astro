@@ -23,7 +23,7 @@ const fan = [...picks.filter((o) => o.pay), ...picks.filter((o) => !o.pay && o.l
 const latest = picks.filter((o) => { const n = sectors.get(o.sector) ?? 0; return !fan.includes(o) && n < 2 && sectors.set(o.sector, n + 1); }).slice(0, 9);
 const quick = professions.map((g) => ({ url: g.url, name: L.names(g)[0] })).filter((g) => g.name.length <= 26 && !labels.has(g.name) && labels.add(g.name)).slice(0, 8);
 const wide = offers.filter((o) => o.logo && o.logo.width > o.logo.height * 1.4);
-const belt = [...new Set(new Map(wide.map((o) => [o.company, o.logo.src])).values())].slice(0, 18);
+const belt = [...new Map([...new Map(wide.map((o) => [o.company, o.logo.src]))].map(([company, src]) => [src, company]))].slice(0, 18);
 const pay = payOverview(L), count = L.count(offers.length);
 ---
 <Base title={`${t.homeTitle}${t.homeTitle.length < 55 ? ` | ${BRAND}` : ''}`} description={t.homeMeta(count)}>
@@ -42,7 +42,7 @@ const pay = payOverview(L), count = L.count(offers.length);
   </section>
   {belt.length > 8 && <section class="strip">
     <p>{t.strip}</p>
-    <div class="belt" aria-hidden="true"><div>{[...belt, ...belt].map((src) => <img src={src} alt="" width="120" height="52" loading="lazy" decoding="async" />)}</div></div>
+    <div class="belt" aria-hidden="true"><div>{[...belt, ...belt].map(([src, company]) => <img src={src} alt={`Logo ${company}`} width="120" height="52" loading="lazy" decoding="async" />)}</div></div>
   </section>}
   <section><div class="center"><h2>{t.latest[0]}<mark>{t.latest[1]}</mark></h2><p class="lead">{t.latestLead}</p></div>
     <OfferList offers={latest} /><p class="more"><a class="btn" href={L.url('/ausbildungen/')}>{t.all} <Icon name="arrow" /></a></p></section>

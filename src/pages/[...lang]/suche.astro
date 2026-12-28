@@ -12,7 +12,7 @@ const states = regions.map((r) => [r.name, L.region(r.name)]).sort((a, b) => a[1
 // The card the script copies: every part must be there, whatever the stored offers contain
 const full = { id: 0, url: '/', title: 'Ausbildung', company: 'Firma', city: 'Berlin', profession: 'Koch/Köchin', start: 'August 2027', sector: 'food', pay: { min_salary: 1000, max_salary: 1000 }, logo: { src: '/brand/icon.svg', width: 160, height: 80 } };
 const trades = Object.entries(Object.groupBy(offers, (o) => o.sector)).map(([key, list]) => [key, list.length]).sort((a, b) => (a[0] === 'city') - (b[0] === 'city') || b[1] - a[1]);
-const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: t.searchFail, noPay: t.noPay, locale: L.locale };
+const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: t.searchFail, noPay: t.noPay, trade: t.trade, locale: L.locale };
 ---
 <Base title={`${t.searchTitle} | ${BRAND}`} description={t.searchMeta} index={false} crumbs={[{ name: t.search, url: '/suche/' }]}>
   <section id="finder" data-text={JSON.stringify(text)}>
@@ -46,7 +46,7 @@ const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: 
   function fill([url, title, company, city, , , job, pay, start, logo, sector, at]: any[]) {
     const li = card.cloneNode(true) as HTMLElement, q = (s: string) => li.querySelector(s) as any;
     const put = (box: string, inner: string, value: string) => { if (value) q(inner).textContent = value; else q(box)?.remove(); };
-    q('.cover img').src = `/covers/${sector}.svg`; q('.cover img').className = `at${at}`;
+    q('.cover img').src = `/covers/${sector}.svg`; q('.cover img').className = `at${at}`; q('.cover img').alt = text.trade[sector] ?? '';
     q('.name a').href = url; q('.name bdi').replaceChildren(...breakable(title).flatMap((part, i) => (i ? [document.createElement('wbr'), part] : [part])));
     put('.by', '.by bdi', company); put('.pin', '.pin bdi', city); put('.job', '.job bdi', job);
     if (start) q('.start').lastChild.textContent = start; else q('.start')?.remove();

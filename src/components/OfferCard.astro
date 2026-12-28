@@ -9,7 +9,7 @@ const L = useLang(Astro.url), { t } = L;
 const job = L.gloss(o.profession) ?? o.profession;
 ---
 <li class="offer-card">
-  <div class="cover"><img class={`at${o.id % 3}`} src={`/covers/${o.sector}.svg`} width="1000" height="240" alt="" loading="lazy" decoding="async" />
+  <div class="cover"><img class={`at${o.id % 3}`} src={`/covers/${o.sector}.svg`} width="1000" height="240" alt={t.trade[o.sector]} aria-hidden="true" loading="lazy" decoding="async" />
     {o.city && <span class="pin"><Icon name="pin" /><bdi>{o.city}</bdi></span>}</div>
   <Logo offer={o} />
   <div class="body">
