@@ -1,0 +1,18 @@
+---
+// Below a profession or place: what its ads have in common, and where to go next.
+import { asked, nearby, payByYear } from '../lib/data.mjs';
+import { useLang } from '../lib/i18n.mjs';
+import GroupIndex from './GroupIndex.astro';
+import GuideCards from './GuideCards.astro';
+const { g, name, place } = Astro.props, L = useLang(Astro.url), { t } = L;
+const pay = place ? [] : payByYear(g.offers, L), words = asked(g.offers), { places, jobs } = nearby(g);
+---
+{(pay.length > 1 || words) && <section class="insights">
+  {words && <div class="panel"><h2>{t.askedHead(name)}</h2><p>{t.askedLead(L.n(words.total))}</p>
+    <ul class="asked">{words.items.map((x) => <li><span>{t.asked[x.key]}{L.lang !== 'de' && <small lang="de"><bdi>{x.word}</bdi></small>}</span><i style={`--w:${(x.n / words.total).toFixed(2)}`}></i><b>{L.n(x.n)}</b></li>)}</ul></div>}
+  {pay.length > 1 && <div class="panel"><h2>{t.payHead}</h2><p>{t.payLead}</p>
+    <table><thead><tr><th scope="col">{t.yearCol}</th><th scope="col">{t.monthCol}</th></tr></thead><tbody>{pay.map((p) => <tr><th scope="row">{t.yearN(p.year)}</th><td>{p.value}</td></tr>)}</tbody></table></div>}
+</section>}
+{jobs.length > 0 && <section><h2>{place ? t.jobsHere(name) : t.related}</h2><GroupIndex groups={jobs} /></section>}
+{places.length > 1 && <section><h2>{place ? t.citiesHere(name) : t.citiesFor(name)}</h2><GroupIndex groups={places} /></section>}
+<section><h2>{t.guideHead}</h2><GuideCards /></section>

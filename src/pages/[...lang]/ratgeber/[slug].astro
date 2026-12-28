@@ -1,0 +1,33 @@
+---
+import Base from '../../../layouts/Base.astro';
+import GuideCards from '../../../components/GuideCards.astro';
+import { GUIDES, CHECKED, inline } from '../../../lib/guides.mjs';
+import { payBySector } from '../../../lib/data.mjs';
+import { formatDate } from '../../../lib/text.mjs';
+import { BRAND } from '../../../lib/site.mjs';
+import { LANG_PARAMS, useLang } from '../../../lib/i18n.mjs';
+export const getStaticPaths = () => LANG_PARAMS.flatMap((lang) => GUIDES.map((g) => ({ params: { lang, slug: g.slug }, props: { g } })));
+const { g } = Astro.props, L = useLang(Astro.url), { t } = L, c = g[L.lang];
+const html = (s) => inline(s, L.url);
+const table = (block) => (block.sectors ? { head: block.sectors, rows: payBySector(L).map((s) => [t.trade[s.key], s.value, L.n(s.n)]) } : block);
+const id = (i) => `teil-${i + 1}`;
+---
+<Base title={`${c.seo} | ${BRAND}`} description={c.meta} crumbs={[{ name: t.guide, url: '/ratgeber/' }, { name: c.title, url: g.url }]} article={{ headline: c.title, date: CHECKED }}>
+  <article class="guide">
+    <div class="cover"><img src={`/covers/${g.cover}.svg`} width="1000" height="240" alt="" /></div>
+    <div class="panel prose">
+      <h1>{c.title}</h1><p class="stand">{t.checked(L.date(formatDate(CHECKED)))}</p>
+      <p class="intro" set:html={html(c.intro)} />
+      <nav class="toc" aria-label={t.toc}><h2>{t.toc}</h2><ol>{c.parts.map(([h], i) => <li><a href={`#${id(i)}`}>{h}</a></li>)}</ol></nav>
+      {c.parts.map(([h, ...blocks], i) => <><h2 id={id(i)}>{h}</h2>{blocks.map((b) => {
+        if (typeof b === 'string') return <p set:html={html(b)} />;
+        if (Array.isArray(b)) return <ul>{b.map((x) => <li set:html={html(x)} />)}</ul>;
+        if (b.steps) return <ol>{b.steps.map((x) => <li set:html={html(x)} />)}</ol>;
+        if (b.note) return <p class="tip" set:html={html(b.note)} />;
+        const { head, rows } = table(b);
+        return <div class="scroll" tabindex="0" role="region" aria-label={h}><table><thead><tr>{head.map((x) => <th scope="col">{x}</th>)}</tr></thead><tbody>{rows.map((r) => <tr>{r.map((x, n) => (n ? <td set:html={html(x)} /> : <th scope="row" set:html={html(x)} />))}</tr>)}</tbody></table></div>;
+      })}</>)}
+    </div>
+  </article>
+  <section><h2>{t.guideMore}</h2><GuideCards not={g.slug} /></section>
+</Base>

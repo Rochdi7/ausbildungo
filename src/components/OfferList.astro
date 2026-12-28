@@ -1,0 +1,4 @@
+---
+import OfferCard from './OfferCard.astro';
+---
+<ul class="cards">{Astro.props.offers.map((o) => <OfferCard o={o} h={Astro.props.h} />)}</ul>

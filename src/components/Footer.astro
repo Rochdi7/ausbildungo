@@ -1,0 +1,28 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import { professions, regions } from '../lib/data.mjs';
+import { BRAND } from '../lib/site.mjs';
+import { useLang } from '../lib/i18n.mjs';
+const L = useLang(Astro.url), { t } = L, seen = new Set();
+const jobs = professions.map((g) => [L.url(g.url), L.names(g)[0]]).filter(([, name]) => name.length <= 30 && !seen.has(name) && seen.add(name)).slice(0, 5);
+const columns = [
+  [t.browse, [[L.url('/ausbildungen/'), t.offers], [L.url('/berufe/'), t.jobs], [L.url('/orte/'), t.places], [L.url('/suche/'), t.search], [L.url('/ratgeber/'), t.guide]]],
+  [t.popular, jobs],
+  [t.states, regions.slice(0, 5).map((g) => [L.url(g.url), L.names(g)[0]])],
+];
+---
+<footer>
+  <div class="wrap">
+    <div class="foot-main">
+      <div class="foot-brand"><Brand href={L.url('/')} dark /><p>{t.tagline}.</p>
+        <a class="btn" href={L.url('/suche/')}><Icon name="search" />{t.searchTitle}</a></div>
+      {columns.map(([title, links]) => <nav aria-label={title}><h2>{title}</h2><ul>{links.map(([url, name]) => <li><a href={url}><bdi>{name}</bdi></a></li>)}</ul></nav>)}
+    </div>
+    <div class="foot-end">
+      <p>{t.footer(BRAND)}</p>
+      <nav aria-label={t.legal}><a href={L.url('/ueber/')}>{t.about}</a><a href={L.url('/impressum/')}>{t.imprint}</a><a href={L.url('/datenschutz/')}>{t.privacy}</a></nav>
+    </div>
+  </div>
+  <img class="foot-word" src="/brand/word-faint.svg" width="588" height="74" alt="" loading="lazy" />
+</footer>

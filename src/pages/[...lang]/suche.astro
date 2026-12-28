@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import Search from '../../components/Search.astro';
+import OfferCard from '../../components/OfferCard.astro';
+import Icon from '../../components/Icon.astro';
+import { offers, regions } from '../../lib/data.mjs';
+import { BRAND } from '../../lib/site.mjs';
+import { langPaths, useLang } from '../../lib/i18n.mjs';
+export const getStaticPaths = langPaths;
+const L = useLang(Astro.url), { t } = L;
+const states = regions.map((r) => [r.name, L.region(r.name)]).sort((a, b) => a[1].localeCompare(b[1], L.lang));
+const full = offers.find((o) => o.logo && o.pay && o.start && o.city && o.company && o.profession) ?? offers[0];
+const trades = Object.entries(Object.groupBy(offers, (o) => o.sector)).map(([key, list]) => [key, list.length]).sort((a, b) => (a[0] === 'city') - (b[0] === 'city') || b[1] - a[1]);
+const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: t.searchFail, noPay: t.noPay, locale: L.locale };
+---
+<Base title={`${t.searchTitle} | ${BRAND}`} description={t.searchMeta} index={false} crumbs={[{ name: t.search, url: '/suche/' }]}>
+  <section id="finder" data-text={JSON.stringify(text)}>
+    <div class="find-head">
+      <h1>{t.searchTitle}</h1><p>{t.searchLead}</p>
+      <Search />
+      <div class="tools">
+        <label class="pick"><Icon name="pin" /><select id="region" aria-label={t.state}><option value="">{t.allStates}</option>{states.map(([value, name]) => <option value={value}>{name}</option>)}</select></label>
+        <label class="pick"><Icon name="sort" /><select id="sort" aria-label={t.sort}><option value="">{t.newest}</option><option value="pay">{t.highest}</option></select></label>
+        <label class="pick"><input type="checkbox" id="paid" />{t.onlyPaid}</label>
+      </div>
+    </div>
+    <h2 class="small">{t.trades}</h2>
+    <div class="trades" role="group" aria-label={t.trades}>{trades.map(([key, n]) => <button type="button" data-trade={key} aria-pressed="false"><img src={`/covers/${key}.svg`} width="1000" height="240" alt="" /><span>{t.trade[key]}</span><small>{L.n(n)}</small></button>)}</div>
+    <div class="find-bar"><p id="status" role="status"></p><button type="button" class="reset" id="reset" hidden>{t.reset}</button></div>
+    <ul class="cards" id="results"></ul>
+    <p class="more"><button type="button" class="btn" id="more" hidden>{t.more} <Icon name="down" /></button></p>
+    <template id="card"><OfferCard o={full} /></template>
+    <noscript><p>{t.noScript}</p></noscript>
+  </section>
+</Base>
+<script>
+  import { fold, words } from '../../lib/fold.mjs';
+  const STEP = 24, $ = (id: string) => document.getElementById(id)!;
+  const text = JSON.parse($('finder').dataset.text!);
+  const input = document.querySelector('main input[name=q]') as HTMLInputElement;
+  const region = $('region') as HTMLSelectElement, sort = $('sort') as HTMLSelectElement, more = $('more'), reset = $('reset'), paid = $('paid') as HTMLInputElement, status = $('status'), results = $('results');
+  const card = ($('card') as HTMLTemplateElement).content.querySelector('li')!;
+  type Row = { r: any[]; find: string };
+  let rows: Promise<Row[]> | undefined;
+  function fill([url, title, company, city, , , job, pay, start, logo, sector, at]: any[]) {
+    const li = card.cloneNode(true) as HTMLElement, q = (s: string) => li.querySelector(s) as any;
+    const put = (box: string, inner: string, value: string) => { if (value) q(inner).textContent = value; else q(box)?.remove(); };
+    q('.cover img').src = `/covers/${sector}.svg`; q('.cover img').className = `at${at}`;
+    q('.name a').href = url; q('.name bdi').textContent = title;
+    put('.by', '.by bdi', company); put('.pin', '.pin bdi', city); put('.job', '.job bdi', job);
+    if (start) q('.start').lastChild.textContent = start; else q('.start')?.remove();
+    if (pay) q('.pay span').textContent = pay;
+    else { const no = document.createElement('span'); no.className = 'nopay'; no.textContent = text.noPay; q('.pay').replaceWith(no); }
+    if (logo) { const img = q('.logo img'); img.src = logo; img.alt = `Logo ${company}`; img.width = 160; img.height = 80; }
+    else { q('.logo').className = 'logo none'; q('.logo').textContent = (company || title).replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase(); q('.logo').ariaHidden = 'true'; }
+    return li;
+  }
+  const trades = [...document.querySelectorAll<HTMLButtonElement>('.trades button')];
+  let trade = '', hits: Row[] = [], shown = 0;
+  function show() {
+    results.append(...hits.slice(shown, shown + STEP).map(({ r }) => fill(r)));
+    shown = Math.min(shown + STEP, hits.length);
+    more.hidden = shown >= hits.length;
+  }
+  async function search() {
+    const wanted = words(input.value), state = { q: input.value.trim(), region: region.value, trade, paid: paid.checked ? '1' : '', sort: sort.value };
+    const query = new URLSearchParams(Object.entries(state).filter(([, v]) => v)).toString();
+    history.replaceState(null, '', query ? `?${query}` : location.pathname);
+    reset.hidden = !query;
+    for (const b of trades) b.ariaPressed = String(b.dataset.trade === trade);
+    try {
+      rows ??= fetch(text.data).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then((list) => list.map((r: any[]) => ({ r, find: fold(r.slice(1, 5).join(' ')) })));
+      const all = await rows;
+      hits = all.filter(({ r, find }) => (!region.value || r[5] === region.value) && (!trade || r[10] === trade) && (!paid.checked || r[7]) && wanted.every((w: string) => find.includes(w)));
+      if (sort.value) hits = hits.toSorted((a, b) => b.r[12] - a.r[12]);
+      status.textContent = hits.length ? text.found.replace('{n}', hits.length.toLocaleString(text.locale)) : text.none;
+      results.replaceChildren(); shown = 0; show();
+    } catch { rows = undefined; status.textContent = text.fail; }
+  }
+  const start = new URLSearchParams(location.search), given = (k: string) => start.get(k) ?? '';
+  input.value = given('q'); region.value = given('region'); sort.value = given('sort'); paid.checked = given('paid') === '1';
+  if (trades.some((b) => b.dataset.trade === given('trade'))) trade = given('trade');
+  for (const c of [input, region, sort, paid]) c.addEventListener('input', search);
+  for (const b of trades) b.addEventListener('click', () => { trade = trade === b.dataset.trade ? '' : b.dataset.trade!; search(); });
+  more.addEventListener('click', show);
+  reset.addEventListener('click', () => { input.value = region.value = sort.value = trade = ''; paid.checked = false; search(); input.focus(); });
+  input.form!.addEventListener('submit', (e) => { e.preventDefault(); search(); });
+  search();
+</script>

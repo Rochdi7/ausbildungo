@@ -1,0 +1,20 @@
+---
+// The search page fills a copy of this card in the browser: keep its class names in step (suche.astro).
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { useLang } from '../lib/i18n.mjs';
+const { o, h: H = 'h3' } = Astro.props;
+const L = useLang(Astro.url), { t } = L;
+const job = L.gloss(o.profession) ?? o.profession;
+---
+<li class="offer-card">
+  <div class="cover"><img class={`at${o.id % 3}`} src={`/covers/${o.sector}.svg`} width="1000" height="240" alt="" loading="lazy" decoding="async" />
+    {o.city && <span class="pin"><Icon name="pin" /><bdi>{o.city}</bdi></span>}</div>
+  <Logo offer={o} />
+  <div class="body">
+    <H class="name"><a href={L.url(o.url)}><bdi lang="de">{o.title}</bdi></a></H>
+    <p class="by"><bdi>{o.company}</bdi></p>
+    <ul class="chips">{job && <li class="job"><Icon name="work" /><bdi>{job}</bdi></li>}{o.start && <li class="start"><Icon name="date" />{L.date(o.start)}</li>}</ul>
+  </div>
+  <div class="foot">{o.pay ? <span class="pay"><Icon name="pay" /><span>{L.pay(o)}</span></span> : <span class="nopay">{t.noPay}</span>}<span class="see">{t.see}<Icon name="arrow" /></span></div>
+</li>

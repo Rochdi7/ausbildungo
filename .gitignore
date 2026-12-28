@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.env
+data/
+public/logos/
+ausbildungo.tar.gz

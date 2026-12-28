@@ -1,0 +1,9 @@
+---
+// Arabic is shown with the flag of Morocco.
+const FLAGS = {
+  ar: '<path fill="#c1272d" d="M0 0h32v32H0z"/><path fill="none" stroke="#006233" stroke-width="2" stroke-linejoin="round" d="M16 7l5.300 16.300L7.400 13.200h17.200L10.700 23.300z"/>',
+  fr: '<path fill="#fff" d="M0 0h32v32H0z"/><path fill="#1f3f95" d="M0 0h11v32H0z"/><path fill="#e1252f" d="M21 0h11v32H21z"/>',
+  de: '<path fill="#16161a" d="M0 0h32v11H0z"/><path fill="#d9201a" d="M0 11h32v10H0z"/><path fill="#ffce1f" d="M0 21h32v11H0z"/>',
+};
+---
+<svg class="flag" viewBox="0 0 32 32" aria-hidden="true" set:html={FLAGS[Astro.props.lang]} />

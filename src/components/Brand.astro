@@ -1,0 +1,7 @@
+---
+// Files from scripts/og.mjs
+import { LOGO_WIDTH } from '../lib/logo.mjs';
+import { BRAND } from '../lib/site.mjs';
+const { href, dark = false } = Astro.props;
+---
+<a class="brand" href={href}><img src={dark ? '/brand/logo-dark.svg' : '/brand/logo.svg'} width={LOGO_WIDTH} height="100" alt={BRAND} /></a>

@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import AzIndex from '../../components/AzIndex.astro';
+import { professions } from '../../lib/data.mjs';
+import { BRAND } from '../../lib/site.mjs';
+import { langPaths, useLang } from '../../lib/i18n.mjs';
+export const getStaticPaths = langPaths;
+const { t, n } = useLang(Astro.url);
+---
+<Base title={`${t.jobsTitle} | ${BRAND}`} description={t.jobsMeta(n(professions.length))} crumbs={[{ name: t.jobs, url: '/berufe/' }]}>
+  <section><h1>{t.jobsTitle}</h1><p class="lead">{t.countNote}</p><AzIndex groups={professions} label={t.filterJob} /></section>
+</Base>

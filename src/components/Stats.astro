@@ -1,0 +1,4 @@
+---
+const { items } = Astro.props;
+---
+{items.length > 0 && <dl class="stats">{items.map((f) => <div><dt>{f.label}</dt><dd>{f.value}<small>{f.note}</small></dd></div>)}</dl>}

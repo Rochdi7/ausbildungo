@@ -1,0 +1,27 @@
+---
+// One profession, city or Bundesland.
+import Base from '../layouts/Base.astro';
+import OfferList from './OfferList.astro';
+import Pages from './Pages.astro';
+import Stats from './Stats.astro';
+import Insights from './Insights.astro';
+import { facts } from '../lib/data.mjs';
+import { BRAND } from '../lib/site.mjs';
+import { shorten } from '../lib/text.mjs';
+import { useLang } from '../lib/i18n.mjs';
+const { g, page, place = false } = Astro.props;
+const L = useLang(Astro.url), { t } = L, [name, original] = L.names(g);
+const stats = facts(g.offers, L).filter((f) => !place || f.key !== 'region');
+const heading = (place ? t.trainingIn : t.training)(name), full = original ? `${heading} (${original})` : heading;
+const suffix = page.currentPage > 1 ? t.pageSuffix(page.currentPage) : '';
+const description = shorten(`${full}. ${t.inArchive(L.count(g.offers.length))} ${stats.map((s) => `${s.label}: ${s.value}`).join(' · ')}`, 150) + suffix;
+const head = place ? heading : t.trainingSeo(name), long = original && !place ? `${head} (${shorten(original.replace(/ \/ .*/, ''), 34)})` : head;
+const seo = [`${long}: ${t.earlier}${suffix} | ${BRAND}`, `${long}: ${t.earlier}${suffix}`, `${long}${suffix} | ${BRAND}`, `${long}${suffix}`].find((s) => s.length <= 66) ?? `${shorten(long, 60)}${suffix}`;
+const parent = place ? { name: t.places, url: '/orte/' } : { name: t.jobs, url: '/berufe/' };
+---
+<Base title={seo} description={description} index={g.index} crumbs={[parent, { name, url: g.url }]}>
+  <section><h1>{heading}</h1>{original && <p class="original" lang="de"><bdi>{original}</bdi></p>}<p class="lead">{t.inArchive(L.count(g.offers.length))}</p>
+    {page.currentPage === 1 && <Stats items={stats} />}
+    <OfferList offers={page.data} h="h2" /><Pages page={page} /></section>
+  {page.currentPage === 1 && <Insights g={g} name={name} place={place} />}
+</Base>

@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import AzIndex from '../../components/AzIndex.astro';
+import StateMap from '../../components/StateMap.astro';
+import Icon from '../../components/Icon.astro';
+import { cities, facts, offers, regions } from '../../lib/data.mjs';
+import { BRAND } from '../../lib/site.mjs';
+import { langPaths, useLang } from '../../lib/i18n.mjs';
+export const getStaticPaths = langPaths;
+const L = useLang(Astro.url), { t, n } = L;
+const top = cities.slice(0, 8).map((c) => ({ ...c, pay: facts(c.offers, L).find((f) => f.key === 'pay')?.value }));
+---
+<Base title={`${t.placesTitle} | ${BRAND}`} description={t.placesMeta(n(cities.length))} crumbs={[{ name: t.places, url: '/orte/' }]}>
+  <section class="places">
+    <div><h1>{t.placesHead[0]}<mark>{t.placesHead[1]}</mark></h1><p class="lead">{t.placesLead}</p>
+      <dl class="figures"><div><dt>{t.states}</dt><dd>{n(regions.length)}</dd></div><div><dt>{t.towns}</dt><dd>{n(cities.length)}</dd></div><div><dt>{t.offers}</dt><dd>{n(offers.length)}</dd></div></dl>
+      <a class="btn" href="#staedte">{t.towns} <Icon name="down" /></a></div>
+    <StateMap />
+  </section>
+  <section><h2>{t.topCities}</h2>
+    <ol class="top-cities">{top.map((c) => <li><a href={L.url(c.url)}><Icon name="pin" /><strong><bdi>{c.name}</bdi></strong><span>{L.count(c.offers.length)}</span>{c.pay && <small>{t.pay1}: {c.pay}</small>}</a></li>)}</ol></section>
+  <section id="staedte"><h2>{t.allPlaces}</h2><AzIndex h="h3" groups={cities} label={t.filterPlace} /></section>
+</Base>

@@ -1,0 +1,23 @@
+{
+  "name": "ausbildungo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node --env-file-if-exists=.env scripts/sync.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test",
+    "update": "npm run sync && npm run build",
+    "pack": "node --env-file-if-exists=.env scripts/deploy.mjs pack",
+    "deploy": "node --env-file-if-exists=.env scripts/deploy.mjs",
+    "publish-site": "npm run update && npm run deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/cairo": "^6.0.0",
+    "@fontsource-variable/geist": "^6.0.1",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,17 @@
+---
+// Germany as tiles: every Bundesland at about its place, darker with more offers. Not to scale on purpose.
+import { regions } from '../lib/data.mjs';
+import { useLang } from '../lib/i18n.mjs';
+const L = useLang(Astro.url);
+const PLACE = { // column, row, official short form
+  'Schleswig-Holstein': [3, 1, 'SH'], 'Mecklenburg-Vorpommern': [4, 1, 'MV'], Bremen: [2, 2, 'HB'], Hamburg: [3, 2, 'HH'], Berlin: [5, 3, 'BE'],
+  Niedersachsen: [2, 3, 'NI'], 'Sachsen-Anhalt': [3, 3, 'ST'], Brandenburg: [4, 3, 'BB'], 'Nordrhein-Westfalen': [1, 4, 'NW'], Hessen: [2, 4, 'HE'], Thüringen: [3, 4, 'TH'], Sachsen: [4, 4, 'SN'],
+  'Rheinland-Pfalz': [1, 5, 'RP'], 'Baden-Württemberg': [2, 5, 'BW'], Bayern: [3, 5, 'BY'], Saarland: [1, 6, 'SL'],
+};
+const most = Math.max(...regions.map((r) => r.offers.length));
+const level = (n) => [.55, .3, .11].findIndex((s) => n / most > s);
+const tiles = regions.filter((r) => PLACE[r.name]).sort((a, b) => PLACE[a.name][1] - PLACE[b.name][1] || PLACE[a.name][0] - PLACE[b.name][0]);
+---
+<ul class="states" dir="ltr" aria-label={L.t.findPlace[1]}>{tiles.map((r) => { const [col, row, code] = PLACE[r.name], n = r.offers.length, name = L.region(r.name); return (
+  <li style={`grid-area:${row}/${col}`}><a dir={L.dir} class={`l${level(n)}`} href={L.url(r.url)} title={name} aria-label={`${code} ${name} ${L.n(n)}`}><b>{code}</b>{' '}<span class="name">{name}</span>{' '}<span class="n">{L.n(n)}</span></a></li>
+); })}</ul>

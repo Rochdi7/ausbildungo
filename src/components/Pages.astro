@@ -1,0 +1,9 @@
+---
+import { useLang } from '../lib/i18n.mjs';
+const { page } = Astro.props, { t } = useLang(Astro.url);
+---
+{page.lastPage > 1 && <nav class="pages" aria-label={t.pages}>
+  <span>{page.url.prev && <a rel="prev" href={page.url.prev}>{t.prev}</a>}</span>
+  <span>{t.page(page.currentPage, page.lastPage)}</span>
+  <span>{page.url.next && <a rel="next" href={page.url.next}>{t.next}</a>}</span>
+</nav>}

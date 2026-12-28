@@ -1,0 +1,10 @@
+---
+// The server has one error page for all addresses, so it speaks all languages.
+import Base from '../layouts/Base.astro';
+import { BRAND } from '../lib/site.mjs';
+import { LANGS, inLang } from '../lib/i18n.mjs';
+const all = Object.keys(LANGS).map(inLang);
+---
+<Base title={`${all[0].t.missing} | ${BRAND}`} description={all[0].t.missing} index={false}>
+  {all.map((L, i) => { const H = i ? 'h2' : 'h1'; return <section lang={L.lang} dir={L.dir}><H>{L.t.missing}</H><p class="lead">{L.t.missingLead}</p><p><a class="btn" href={L.url('/')}>{L.t.toHome}</a></p></section>; })}
+</Base>

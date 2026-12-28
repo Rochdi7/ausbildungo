@@ -1,0 +1,48 @@
+---
+// Long lists: typing narrows them down, letters jump to a section. Both stay in reach while scrolling.
+import GroupIndex from './GroupIndex.astro';
+import Icon from './Icon.astro';
+import { useLang } from '../lib/i18n.mjs';
+import { job } from '../lib/jobs.mjs';
+const { groups, label, h: H = 'h2' } = Astro.props, { t } = useLang(Astro.url);
+const find = Object.fromEntries(groups.map((g) => [g.url.split('/')[2], job(g.name)?.find]).filter(([slug, f]) => f && groups[0].url.startsWith('/beruf/')));
+const letters = new Map();
+for (const g of [...groups].sort((a, b) => a.name.localeCompare(b.name, 'de'))) {
+  const first = g.name.normalize('NFD').charAt(0).toUpperCase(), key = /[A-Z]/.test(first) ? first : '#';
+  letters.set(key, [...(letters.get(key) ?? []), g]);
+}
+const id = (l) => (l === '#' ? 'weitere' : `buchstabe-${l.toLowerCase()}`);
+---
+<div class="az-bar">
+  <label class="az-find"><Icon name="search" /><input type="search" id="filter" aria-label={label} placeholder={label} autocomplete="off" /></label>
+  <nav class="letters" dir="ltr" aria-label={t.letters}>{[...letters.keys()].map((l) => <a href={`#${id(l)}`}>{l}</a>)}</nav>
+</div>
+<p class="lead" id="none" role="status" data-none={t.none} data-find={JSON.stringify(find)}></p>
+<div class="az-list">{[...letters].map(([l, list]) => <div class="az" id={id(l)}><H>{l}</H><GroupIndex groups={list} /></div>)}</div>
+<script>
+  import { fold, words as split } from '../lib/fold.mjs';
+  const input = document.getElementById('filter') as HTMLInputElement, none = document.getElementById('none')!;
+  const find = JSON.parse(none.dataset.find!);
+  let names: Map<HTMLElement, string> | undefined;             // built on the first letter typed: it is slow on a phone
+  const read = () => new Map([...document.querySelectorAll<HTMLElement>('.az li')].map((li) => {
+    const a = li.querySelector('a')!;
+    return [li, fold(`${a.firstElementChild!.textContent} ${find[a.pathname.split('/').at(-2)!] ?? ''}`)];
+  }));
+  const apply = () => {
+    names ??= read();
+    const words = split(input.value);
+    let total = 0;
+    for (const box of document.querySelectorAll<HTMLElement>('.az')) {
+      let shown = 0;
+      for (const li of box.querySelectorAll('li')) {
+        li.hidden = !words.every((w: string) => names!.get(li)!.includes(w));
+        if (!li.hidden) shown++;
+      }
+      box.hidden = !shown; total += shown;
+      document.querySelector(`.letters a[href="#${box.id}"]`)?.classList.toggle('off', !shown);
+    }
+    none.textContent = total ? '' : none.dataset.none!;
+  };
+  input.addEventListener('input', apply);
+  if (input.value) apply();
+</script>

@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import OfferList from '../../components/OfferList.astro';
+import GroupIndex from '../../components/GroupIndex.astro';
+import Search from '../../components/Search.astro';
+import Logo from '../../components/Logo.astro';
+import Icon from '../../components/Icon.astro';
+import GuideCards from '../../components/GuideCards.astro';
+import { offers, professions, regions, payOverview } from '../../lib/data.mjs';
+import { BRAND } from '../../lib/site.mjs';
+import { langPaths, useLang } from '../../lib/i18n.mjs';
+export const getStaticPaths = langPaths;
+const L = useLang(Astro.url), { t } = L;
+const good = offers.filter((o) => o.index && o.logo && o.pay && o.start);
+const companies = new Set(), jobs = new Set(), sectors = new Map(), labels = new Set();
+const picks = (good.length >= 20 ? good : offers).filter((o) => !companies.has(o.company) && companies.add(o.company));
+const fan = picks.filter((o) => o.pay && o.title.length < 75 && !jobs.has(o.profession) && jobs.add(o.profession)).slice(0, 5);
+// at most two of a trade, so that the first cards show the breadth of the offers
+const latest = picks.filter((o) => { const n = sectors.get(o.sector) ?? 0; return !fan.includes(o) && n < 2 && sectors.set(o.sector, n + 1); }).slice(0, 9);
+const quick = professions.map((g) => ({ url: g.url, name: L.names(g)[0] })).filter((g) => g.name.length <= 26 && !labels.has(g.name) && labels.add(g.name)).slice(0, 8);
+const wide = offers.filter((o) => o.logo && o.logo.width > o.logo.height * 1.4);
+const belt = [...new Set(new Map(wide.map((o) => [o.company, o.logo.src])).values())].slice(0, 18);
+const pay = payOverview(L), count = L.count(offers.length);
+---
+<Base title={`${t.homeTitle}${t.homeTitle.length < 55 ? ` | ${BRAND}` : ''}`} description={t.homeMeta(count)}>
+  <section class="hero">
+    <h1>{t.h1[0]}<mark>{t.h1[1]}</mark></h1>
+    <p class="lead">{t.lead(count)}</p>
+    <Search action={L.url('/suche/')} required />
+    <ul class="quick" aria-label={t.popular}>{quick.map((g) => <li><a href={L.url(g.url)}>{g.name}</a></li>)}</ul>
+    {fan.length > 0 && <ul class="fan">{fan.map((o, i) => { const range = o.pay.max_salary > o.pay.min_salary; return (
+      <li style={`--i:${i - (fan.length - 1) / 2}`}><a href={L.url(o.url)}>
+        <Logo offer={o} eager />
+        <h2><bdi lang="de">{o.title}</bdi></h2><p><bdi>{[o.company, o.city].filter(Boolean).join(' · ')}</bdi></p>
+        <span class="sum">{range ? L.euro(o.pay.min_salary) : L.pay(o)}</span><small>{range && `${t.upTo} ${L.euro(o.pay.max_salary)} `}{t.monthly}</small>
+      </a></li>
+    ); })}</ul>}
+  </section>
+  {belt.length > 8 && <section class="strip">
+    <p>{t.strip}</p>
+    <div class="belt" aria-hidden="true"><div>{[...belt, ...belt].map((src) => <img src={src} alt="" width="120" height="52" loading="lazy" decoding="async" />)}</div></div>
+  </section>}
+  <section><div class="center"><h2>{t.latest[0]}<mark>{t.latest[1]}</mark></h2><p class="lead">{t.latestLead}</p></div>
+    <OfferList offers={latest} /><p class="more"><a class="btn" href={L.url('/ausbildungen/')}>{t.all} <Icon name="arrow" /></a></p></section>
+  <section><div class="center"><h2>{t.guideHead}</h2><p class="lead">{t.guideLead}</p></div><GuideCards /></section>
+  {pay && <section class="paid">
+    <div><span class="big">{pay.median}</span><h2>{t.paid}</h2><p class="lead">{t.paidNote(L.count(pay.total))}</p></div>
+    <ul class="bars" aria-label={t.bars}>{pay.bins.map((b) => <li class={b.mid ? 'mid' : undefined}><span>{b.label}</span><span class="bar"><i style={`--w:${b.share}`}></i>{b.n}</span></li>)}</ul>
+  </section>}
+  <section class="center"><h2>{t.findJob[0]}<mark>{t.findJob[1]}</mark></h2><p class="lead">{t.countNote}</p>
+    <GroupIndex groups={professions.slice(0, 12)} /><p class="more"><a class="btn" href={L.url('/berufe/')}>{t.allJobs(L.n(professions.length))} <Icon name="arrow" /></a></p></section>
+  <section class="center quarter"><h2>{t.findPlace[0]}<mark>{t.findPlace[1]}</mark></h2><GroupIndex groups={regions} /><p class="more"><a class="btn" href={L.url('/orte/')}>{t.allPlaces} <Icon name="arrow" /></a></p></section>
+</Base>

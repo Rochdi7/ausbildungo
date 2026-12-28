@@ -1,0 +1,54 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Logo from '../../../components/Logo.astro';
+import Icon from '../../../components/Icon.astro';
+import OfferList from '../../../components/OfferList.astro';
+import { offers, professions, regions, cities, groupOf } from '../../../lib/data.mjs';
+import { toHtml } from '../../../lib/text.mjs';
+import { offerTitle } from '../../../lib/titles.mjs';
+import { GUIDES } from '../../../lib/guides.mjs';
+import { LANG_PARAMS, useLang } from '../../../lib/i18n.mjs';
+export const getStaticPaths = () => LANG_PARAMS.flatMap((lang) => offers.map((o) => ({ params: { lang, slug: o.slug }, props: { o } })));
+const { o } = Astro.props, L = useLang(Astro.url), { t } = L;
+const profession = groupOf(professions, o.profession), region = groupOf(regions, o.region), city = groupOf(cities, o.city);
+const related = [...(profession?.offers ?? []), ...(city?.offers ?? [])]
+  .filter((x, i, all) => x.id !== o.id && x.canonical !== o.canonical && all.indexOf(x) === i).slice(0, 6);
+const more = profession?.offers.length > 1 ? profession.url : '/ausbildungen/';
+const years = Object.entries(o.pay?.by_year ?? {}).map(([y, v]) => t.year(y, L.euro(v))).join(L.lang === 'ar' ? '، ' : ', ');
+const gloss = L.gloss(o.profession), state = o.region && L.region(o.region);
+// [label, value, link, second line]
+const facts = [
+  [t.company, o.company], [t.city, [o.postalCode, o.city].filter(Boolean).join(' '), city?.url ?? (region?.name === o.city ? region.url : undefined)],
+  [t.state, state, region?.url, state !== o.region && o.region], [t.job, gloss ?? o.profession, profession?.url, gloss && o.profession],
+  [t.starts, L.date(o.start)], [t.duration, L.duration(o.duration)], [t.pay, years || (o.pay && `${L.pay(o)} ${t.monthly}`)], [t.school, o.school, undefined, L.school(o.school)],
+  [t.vacancies, o.vacancies], [t.posted, L.date(o.posted)], [t.deadline, L.date(o.deadline)],
+].filter(([, v]) => v);
+const profName = profession && L.names(profession)[0];
+---
+<Base title={offerTitle(o, L.lang)} description={L.offerMeta(o)} canonical={o.canonical} index={o.index}
+  crumbs={[...(profession ? [{ name: t.jobs, url: '/berufe/' }, { name: profName, url: profession.url }] : [{ name: t.offers, url: '/ausbildungen/' }]), { name: o.title, url: o.url }]}>
+  <article>
+    <header class="offer-head">
+      <div class="cover"><img class={`at${o.id % 3}`} src={`/covers/${o.sector}.svg`} width="1000" height="240" alt="" /></div>
+      <Logo offer={o} eager />
+      <div><h1><bdi lang="de">{o.title}</bdi></h1><p><bdi>{[o.company, o.city].filter(Boolean).join(' · ')}</bdi></p></div>
+    </header>
+    <div class="offer">
+      <div class="side">
+        <div class="panel notice">
+          <span class="badge">{t.sample}</span>
+          <p>{t.sampleNote}</p>
+          <a class="btn" href={L.url(more)}>{t.similar} <Icon name="arrow" /></a>
+        </div>
+        <dl class="panel facts">{facts.map(([k, v, url, note]) => <div><dt>{k}</dt><dd>{url ? <a href={L.url(url)}><bdi>{v}</bdi></a> : <bdi>{v}</bdi>}{note && <small><bdi>{note}</bdi></small>}</dd></div>)}</dl>
+        <nav class="panel ready" aria-label={t.guideHead}><h2>{t.guideHead}</h2><ul>{GUIDES.map((g) => <li><a href={L.url(g.url)}>{g[L.lang].title}</a></li>)}</ul></nav>
+      </div>
+      {o.textLength > 0 && <div class="panel prose">
+        {t.german && <p class="original">{t.german}</p>}
+        {o.description && <><h2>{t.description}</h2><div lang="de" dir="ltr"><Fragment set:html={toHtml(o.description)} /></div></>}
+        {o.extra.map((e) => <><h2>{t[e.heading]}</h2><div lang="de" dir="ltr"><Fragment set:html={toHtml(e.text)} /></div></>)}
+      </div>}
+    </div>
+  </article>
+  {related.length > 0 && <section><h2>{t.similar}</h2><OfferList offers={related} /></section>}
+</Base>

@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+import { useLang } from '../lib/i18n.mjs';
+const { action, required = false } = Astro.props, { t } = useLang(Astro.url);
+---
+<form class="search" action={action} role="search">
+  <Icon name="search" />
+  <input type="search" name="q" aria-label={t.ask} placeholder={t.ask} autocomplete="off" required={required} />
+  <button class="btn"><span>{t.go}</span><Icon name="arrow" /></button>
+</form>

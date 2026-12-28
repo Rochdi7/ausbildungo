@@ -1,0 +1,5 @@
+---
+import { useLang } from '../lib/i18n.mjs';
+const L = useLang(Astro.url);
+---
+<ul class="index">{Astro.props.groups.map((g) => { const [name, original] = L.names(g); return <li><a href={L.url(g.url)}><span><bdi>{name}</bdi>{original && <small lang="de"><bdi>{original}</bdi></small>}</span><span>{L.n(g.offers.length)}</span></a></li>; })}</ul>

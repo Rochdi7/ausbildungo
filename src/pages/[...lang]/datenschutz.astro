@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BRAND, OPERATOR, OPERATOR_READY } from '../../lib/site.mjs';
+import { langPaths, useLang } from '../../lib/i18n.mjs';
+export const getStaticPaths = langPaths;
+const L = useLang(Astro.url), { t } = L;
+const who = OPERATOR_READY && `${OPERATOR.name}, ${OPERATOR.address}, ${OPERATOR.email}`;
+const parts = {
+  ar: [['المسؤول', who || 'بيانات الناشر غير مكتملة بعد.'],
+    ['زيارة الموقع', 'لا يستخدم هذا الموقع ملفات تعريف الارتباط (الكوكيز) ولا خدمات تحليل أو إعلانات. الخطوط والصور تأتي من خادم الموقع نفسه. عند فتح الصفحات يعالج الخادم بيانات ضرورية تقنيًا مثل عنوان IP.'],
+    ['البحث', 'يعمل البحث داخل متصفحك.'],
+    ['البيانات في الإعلانات', 'تُحذف عناوين البريد الإلكتروني وأرقام الهاتف تلقائيًا قبل النشر. إذا وجدت بيانات شخصية رغم ذلك، فتواصل معنا لنحذفها.']],
+  fr: [['Responsable', who || "Les informations sur l'éditeur manquent encore."],
+    ['Visite du site', "Ce site ne dépose pas de cookies et n'intègre aucun service d'analyse ou de publicité. Les polices et les images viennent de son propre serveur. Lors de la consultation, le serveur traite des données techniquement nécessaires comme l'adresse IP."],
+    ['Recherche', 'La recherche fonctionne dans ton navigateur.'],
+    ['Données dans les annonces', "Les adresses e-mail et numéros de téléphone sont supprimés automatiquement avant la publication. Si tu trouves malgré tout des données personnelles, contacte-nous pour que nous les supprimions."]],
+  de: [['Verantwortlich', who || 'Die Angaben zum Betreiber fehlen noch.'],
+    ['Besuch der Website', 'Diese Website setzt keine Cookies und bindet keine Analyse- oder Werbedienste ein. Schriften und Bilder kommen vom eigenen Server. Beim Abruf verarbeitet der Webserver technisch notwendige Daten wie die IP-Adresse.'],
+    ['Suche', 'Die Suche läuft in deinem Browser.'],
+    ['Angaben in Anzeigen', 'E-Mail-Adressen und Telefonnummern werden vor der Veröffentlichung automatisch entfernt. Falls du trotzdem persönliche Angaben findest, melde dich, damit wir sie löschen.']],
+}[L.lang];
+---
+<Base title={`${t.privacy} | ${BRAND}`} description={`${t.privacy}: ${BRAND}`} index={false} crumbs={[{ name: t.privacy, url: '/datenschutz/' }]}>
+  <article class="panel prose"><h1>{t.privacy}</h1>{parts.map(([h, p]) => <><h2>{h}</h2><p>{p}</p></>)}</article>
+</Base>
