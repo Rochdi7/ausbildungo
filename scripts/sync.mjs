@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
+import { ended } from '../src/lib/ended.mjs';
 import { isPortalLogo } from '../src/lib/logos.mjs';
 
 const { API_URL, API_KEY } = process.env;
@@ -12,7 +13,7 @@ const MAX_IMAGE = 5 * 1024 * 1024, PARALLEL = 6;
 
 if (!API_URL || !API_KEY) { console.error('Set API_URL and API_KEY in .env (see .env.example).'); process.exit(1); }
 
-const fetchWithTimeout = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(30_000) });
+const fetchWithTimeout = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(90_000) });
 
 async function fetchOffers() {
   const offers = new Map();
@@ -44,7 +45,8 @@ async function saveLogo(url) {
   return { src: `/logos/${name}`, width, height };
 }
 
-const offers = await fetchOffers();
+const received = await fetchOffers(), offers = received.filter((o) => ended(o));
+if (offers.length < received.length) console.warn(`${received.length - offers.length} offers left out: they may still be open.`);
 const before = existsSync(OUT) ? JSON.parse(await readFile(OUT, 'utf8')).length : 0;
 if (!offers.length || offers.length < before / 2) {
   console.error(`API returned ${offers.length} offers, ${before} are stored: kept the stored ones.`);

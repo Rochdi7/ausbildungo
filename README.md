@@ -41,6 +41,8 @@ An offer that is open again disappears from the API, and from this site with the
 ## Search engines
 
 - While `SITE_URL` is empty, every page is `noindex`.
+- The sitemap builds itself from the finished pages (`src/lib/sitemap.mjs`): new pages appear, `noindex` pages and copies stay out.
+  `data/pages.json` holds the change dates, so keep `data/` on the machine that builds.
 - Offers with under 500 characters of text, copies of the same ad for other places, and profession or city pages with
   fewer than 3 offers stay reachable but are not submitted to search engines (`src/lib/data.mjs`).
 - There is deliberately no `JobPosting` markup: Google allows it only for jobs people can apply for on that page. Add it with a source of open offers.
@@ -48,6 +50,12 @@ An offer that is open again disappears from the API, and from this site with the
 - Offer titles: `src/lib/titles.mjs` (searched words first, about 62 characters, no two alike in one language).
 - Spellings of one profession ("Gärtner/in", "Gärtner / Gärtnerin") share a page: `jobKey` in `src/lib/jobs.mjs`.
 - Profession and place pages show figures counted from their own offers: `src/components/Insights.astro`.
+
+## Analytics
+
+Set `GTM_ID` in `.env` (also on the server that builds the site). Google Tag Manager loads only after the visitor agrees
+(`src/components/Consent.astro`); GA4 is configured inside the container, so do not add a separate `G-` tag.
+The privacy page changes with it: `src/pages/[...lang]/datenschutz.astro`.
 
 ## Guides
 

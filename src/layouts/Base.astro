@@ -6,7 +6,8 @@ import Icon from '../components/Icon.astro';
 import Brand from '../components/Brand.astro';
 import Flag from '../components/Flag.astro';
 import Footer from '../components/Footer.astro';
-import { BRAND, PUBLIC } from '../lib/site.mjs';
+import Consent from '../components/Consent.astro';
+import { BRAND, GTM_ID, PUBLIC } from '../lib/site.mjs';
 import { LANGS, barePath, inLang, useLang } from '../lib/i18n.mjs';
 // canonical and the crumbs' addresses come without the language prefix
 const L = useLang(Astro.url), { t } = L, path = barePath(Astro.url.pathname);
@@ -61,6 +62,7 @@ const versions = Object.keys(LANGS).map((l) => [l, inLang(l).url(missing ? '/' :
       <slot />
     </main>
     <Footer />
+    {GTM_ID && <Consent />}
     <script is:inline>
       { const box = document.querySelector('.langs');
         for (const a of box.querySelectorAll('a')) a.addEventListener('click', () => { a.search = location.search; });

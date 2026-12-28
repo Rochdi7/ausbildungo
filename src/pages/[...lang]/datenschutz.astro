@@ -1,21 +1,39 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { BRAND, OPERATOR, OPERATOR_READY } from '../../lib/site.mjs';
+import { BRAND, GTM_ID, OPERATOR, OPERATOR_READY } from '../../lib/site.mjs';
 import { langPaths, useLang } from '../../lib/i18n.mjs';
 export const getStaticPaths = langPaths;
 const L = useLang(Astro.url), { t } = L;
 const who = OPERATOR_READY && `${OPERATOR.name}, ${OPERATOR.address}, ${OPERATOR.email}`;
+// only listed while analytics is switched on
+const stats = GTM_ID ? {
+  ar: [['إحصاءات الزيارات (Google Analytics)', 'إذا وافقت فقط، نستخدم Google Analytics عبر Google Tag Manager، وهما خدمتان من Google Ireland Limited، لنعرف كيف يُستخدم الموقع. قبل موافقتك لا يتصل متصفحك بخوادم Google لهذا الغرض. تُعالَج عندها بيانات مثل الصفحات التي تزورها، والموقع الذي أتيت منه، ونوع الجهاز والمتصفح، والموقع الجغرافي التقريبي، ومعرّف عشوائي في كوكيز اسمها يبدأ بـ ‎_ga وتبقى حتى سنتين. قد تصل البيانات إلى Google LLC في الولايات المتحدة. لا نستخدمها للإعلانات.'],
+    ['موافقتك', 'الأساس القانوني هو موافقتك (المادة 6 الفقرة 1 حرف أ من اللائحة العامة لحماية البيانات GDPR، والمادة 25 الفقرة 1 من القانون الألماني TDDDG). يمكنك سحبها في أي وقت عبر «إعدادات الكوكيز» أسفل كل صفحة، وعندها نحذف كوكيز Google Analytics من متصفحك. نحفظ اختيارك في متصفحك، ونسألك من جديد بعد ستة أشهر.']],
+  fr: [["Statistiques de visite (Google Analytics)", "Uniquement si tu acceptes, nous utilisons Google Analytics via Google Tag Manager, deux services de Google Ireland Limited, pour comprendre comment le site est utilisé. Avant ton accord, ton navigateur ne contacte pas les serveurs de Google à cette fin. Sont alors traités par exemple les pages visitées, le site d'où tu viens, le type d'appareil et de navigateur, ta position approximative et un identifiant aléatoire placé dans des cookies dont le nom commence par _ga, conservés jusqu'à deux ans. Les données peuvent être transmises à Google LLC aux États-Unis. Nous ne les utilisons pas pour la publicité."],
+    ['Ton consentement', "La base légale est ton consentement (article 6, paragraphe 1, point a du RGPD et article 25, paragraphe 1 de la loi allemande TDDDG). Tu peux le retirer à tout moment avec « Réglages des cookies » en bas de chaque page ; nous supprimons alors les cookies de Google Analytics de ton navigateur. Ton choix est enregistré dans ton navigateur et nous te le redemandons après six mois."]],
+  de: [['Besuchsstatistik (Google Analytics)', 'Nur wenn du zustimmst, nutzen wir Google Analytics über den Google Tag Manager, beides Dienste der Google Ireland Limited, um zu verstehen, wie die Website genutzt wird. Vor deiner Zustimmung nimmt dein Browser dafür keinen Kontakt zu Google auf. Verarbeitet werden dann zum Beispiel die besuchten Seiten, die Website, von der du kommst, Geräte- und Browsertyp, dein ungefährer Standort und eine zufällige Kennung in Cookies, deren Name mit _ga beginnt und die bis zu zwei Jahre bleiben. Die Daten können an die Google LLC in den USA übermittelt werden. Für Werbung nutzen wir sie nicht.'],
+    ['Deine Einwilligung', 'Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG). Du kannst sie jederzeit über „Cookie-Einstellungen“ unten auf jeder Seite widerrufen; dann löschen wir die Cookies von Google Analytics aus deinem Browser. Deine Wahl wird in deinem Browser gespeichert, nach sechs Monaten fragen wir erneut.']],
+}[L.lang] : [];
+const none = {
+  ar: 'لا يستخدم هذا الموقع ملفات تعريف الارتباط (الكوكيز) ولا خدمات تحليل أو إعلانات. ',
+  fr: "Ce site ne dépose pas de cookies et n'intègre aucun service d'analyse ou de publicité. ",
+  de: 'Diese Website setzt keine Cookies und bindet keine Analyse- oder Werbedienste ein. ',
+}[L.lang];
+const intro = GTM_ID ? '' : none;
 const parts = {
   ar: [['المسؤول', who || 'بيانات الناشر غير مكتملة بعد.'],
-    ['زيارة الموقع', 'لا يستخدم هذا الموقع ملفات تعريف الارتباط (الكوكيز) ولا خدمات تحليل أو إعلانات. الخطوط والصور تأتي من خادم الموقع نفسه. عند فتح الصفحات يعالج الخادم بيانات ضرورية تقنيًا مثل عنوان IP.'],
+    ['زيارة الموقع', intro + 'الخطوط والصور تأتي من خادم الموقع نفسه. عند فتح الصفحات يعالج الخادم بيانات ضرورية تقنيًا مثل عنوان IP.'],
+    ...stats,
     ['البحث', 'يعمل البحث داخل متصفحك.'],
     ['البيانات في الإعلانات', 'تُحذف عناوين البريد الإلكتروني وأرقام الهاتف تلقائيًا قبل النشر. إذا وجدت بيانات شخصية رغم ذلك، فتواصل معنا لنحذفها.']],
   fr: [['Responsable', who || "Les informations sur l'éditeur manquent encore."],
-    ['Visite du site', "Ce site ne dépose pas de cookies et n'intègre aucun service d'analyse ou de publicité. Les polices et les images viennent de son propre serveur. Lors de la consultation, le serveur traite des données techniquement nécessaires comme l'adresse IP."],
+    ['Visite du site', intro + "Les polices et les images viennent de son propre serveur. Lors de la consultation, le serveur traite des données techniquement nécessaires comme l'adresse IP."],
+    ...stats,
     ['Recherche', 'La recherche fonctionne dans ton navigateur.'],
     ['Données dans les annonces', "Les adresses e-mail et numéros de téléphone sont supprimés automatiquement avant la publication. Si tu trouves malgré tout des données personnelles, contacte-nous pour que nous les supprimions."]],
   de: [['Verantwortlich', who || 'Die Angaben zum Betreiber fehlen noch.'],
-    ['Besuch der Website', 'Diese Website setzt keine Cookies und bindet keine Analyse- oder Werbedienste ein. Schriften und Bilder kommen vom eigenen Server. Beim Abruf verarbeitet der Webserver technisch notwendige Daten wie die IP-Adresse.'],
+    ['Besuch der Website', intro + 'Schriften und Bilder kommen vom eigenen Server. Beim Abruf verarbeitet der Webserver technisch notwendige Daten wie die IP-Adresse.'],
+    ...stats,
     ['Suche', 'Die Suche läuft in deinem Browser.'],
     ['Angaben in Anzeigen', 'E-Mail-Adressen und Telefonnummern werden vor der Veröffentlichung automatisch entfernt. Falls du trotzdem persönliche Angaben findest, melde dich, damit wir sie löschen.']],
 }[L.lang];

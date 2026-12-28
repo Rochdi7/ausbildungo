@@ -2,7 +2,7 @@
 import Brand from './Brand.astro';
 import Icon from './Icon.astro';
 import { professions, regions } from '../lib/data.mjs';
-import { BRAND } from '../lib/site.mjs';
+import { BRAND, GTM_ID } from '../lib/site.mjs';
 import { useLang } from '../lib/i18n.mjs';
 const L = useLang(Astro.url), { t } = L, seen = new Set();
 const jobs = professions.map((g) => [L.url(g.url), L.names(g)[0]]).filter(([, name]) => name.length <= 30 && !seen.has(name) && seen.add(name)).slice(0, 5);
@@ -21,7 +21,7 @@ const columns = [
     </div>
     <div class="foot-end">
       <p>{t.footer(BRAND)}</p>
-      <nav aria-label={t.legal}><a href={L.url('/ueber/')}>{t.about}</a><a href={L.url('/impressum/')}>{t.imprint}</a><a href={L.url('/datenschutz/')}>{t.privacy}</a></nav>
+      <nav aria-label={t.legal}><a href={L.url('/ueber/')}>{t.about}</a><a href={L.url('/impressum/')}>{t.imprint}</a><a href={L.url('/datenschutz/')}>{t.privacy}</a>{GTM_ID && <button type="button" id="consent-open">{t.cookies}</button>}</nav>
     </div>
   </div>
   <img class="foot-word" src="/brand/word-faint.svg" width="588" height="74" alt={BRAND} aria-hidden="true" loading="lazy" />

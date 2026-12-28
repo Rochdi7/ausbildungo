@@ -29,6 +29,7 @@ const TEXT = {
   ar: {
     tagline: 'دليلك إلى التدريب المهني في ألمانيا', skip: 'إلى المحتوى', menu: 'القائمة الرئيسية', language: 'اللغة', legal: 'معلومات قانونية', crumbs: 'مسار التنقل', home: 'الرئيسية',
     offers: 'العروض', jobs: 'المهن', places: 'المدن', search: 'بحث', about: 'عن الموقع', imprint: 'بيانات الناشر', privacy: 'الخصوصية',
+    cookies: 'إعدادات الكوكيز', consentText: 'هل تسمح لنا باستخدام كوكيز Google Analytics لنعرف كم شخصًا يزور الموقع وأي الصفحات تفيده؟ يعمل الموقع بالكامل بدونها، ويمكنك تغيير اختيارك في أي وقت من أسفل الصفحة.', consentNo: 'أرفض', consentYes: 'أوافق',
     footer: (b) => `العروض على ${b} للاطلاع: تعرّف على الراتب والمهام والشروط في كل مهنة.`,
     h1: ['الأوسبيلدونغ في ألمانيا: ', 'الرواتب والشروط'], lead: (n) => `${n} للاطلاع في التدريب المهني (Ausbildung): تعرّف على الراتب والمهام والشروط، واستعد لطلبك القادم.`,
     homeTitle: 'الأوسبيلدونغ في ألمانيا (Ausbildung): الرواتب والشروط والفيزا', homeMeta: (n) => `دليلك إلى الأوسبيلدونغ في ألمانيا بالعربية: الرواتب والشروط ومستوى اللغة والفيزا، مع ${n} من شركات ألمانية يمكنك الاطلاع عليها.`,
@@ -59,6 +60,7 @@ const TEXT = {
   fr: {
     tagline: "Ton guide de l'apprentissage en Allemagne", skip: 'Aller au contenu', menu: 'Menu principal', language: 'Langue', legal: 'Informations légales', crumbs: "Fil d'Ariane", home: 'Accueil',
     offers: 'Offres', jobs: 'Métiers', places: 'Villes', search: 'Recherche', about: "À propos du site", imprint: 'Mentions légales', privacy: 'Confidentialité',
+    cookies: 'Réglages des cookies', consentText: "Acceptes-tu les cookies de Google Analytics ? Ils nous montrent combien de personnes visitent le site et quelles pages les aident. Le site fonctionne entièrement sans eux, et tu peux changer d'avis à tout moment en bas de page.", consentNo: 'Refuser', consentYes: 'Accepter',
     footer: (b) => `Les offres sur ${b} sont là pour t'informer : découvre salaires, missions et conditions dans chaque métier.`,
     h1: ['Ausbildung en Allemagne : ', 'salaires et conditions'], lead: (n) => `${n} d'apprentissage (Ausbildung) à découvrir : salaire, missions et conditions, pour préparer ta prochaine candidature.`,
     homeTitle: 'Ausbildung en Allemagne : salaires, conditions et visa', homeMeta: (n) => `Le guide de l'Ausbildung en Allemagne en français : salaires, conditions, niveau d'allemand et visa, avec ${n} d'entreprises à découvrir.`,
@@ -89,6 +91,7 @@ const TEXT = {
   de: {
     tagline: 'Dein Wegweiser zur Ausbildung in Deutschland', skip: 'Zum Inhalt', menu: 'Hauptmenü', language: 'Sprache', legal: 'Rechtliches', crumbs: 'Brotkrümel', home: 'Startseite',
     offers: 'Angebote', jobs: 'Berufe', places: 'Orte', search: 'Suche', about: 'Über die Website', imprint: 'Impressum', privacy: 'Datenschutz',
+    cookies: 'Cookie-Einstellungen', consentText: 'Erlaubst du Cookies von Google Analytics? Sie zeigen uns, wie viele Menschen die Website besuchen und welche Seiten ihnen helfen. Die Website funktioniert vollständig ohne sie, und du kannst deine Wahl jederzeit unten auf der Seite ändern.', consentNo: 'Ablehnen', consentYes: 'Zustimmen',
     footer: (b) => `Die Angebote auf ${b} dienen der Information: Vergütung, Aufgaben und Anforderungen in jedem Beruf.`,
     h1: ['Ausbildung in Deutschland: ', 'Vergütung und Voraussetzungen'], lead: (n) => `${n} zum Nachlesen: Vergütung, Aufgaben und Anforderungen im Original.`,
     homeTitle: 'Ausbildung in Deutschland: Vergütung, Voraussetzungen, Visum', homeMeta: (n) => `Ausbildung in Deutschland verständlich erklärt: Vergütung, Voraussetzungen, Deutschniveau und Visum, dazu ${n} von Betrieben zum Vergleichen.`,

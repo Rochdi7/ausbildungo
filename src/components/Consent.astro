@@ -1,0 +1,46 @@
+---
+import { GTM_ID } from '../lib/site.mjs';
+import { useLang } from '../lib/i18n.mjs';
+// Nothing is requested from Google before the visitor agrees; the page they agree on is counted too.
+const L = useLang(Astro.url), { t } = L;
+---
+<section class="consent" id="consent" aria-label={t.cookies} data-gtm={GTM_ID} tabindex="-1" hidden>
+  <p>{t.consentText} <a href={L.url('/datenschutz/')}>{t.privacy}</a></p>
+  <div><button type="button" class="btn" value="no">{t.consentNo}</button><button type="button" class="btn" value="yes">{t.consentYes}</button></div>
+</section>
+<script is:inline>
+  { const box = document.getElementById('consent'), KEY = 'consent', HALF_YEAR = 182 * 864e5;
+    let choice, loaded = false;
+    try { const [value, time] = (localStorage.getItem(KEY) || '').split(':'); if (Date.now() - time < HALF_YEAR) choice = value; } catch {}
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      const s = document.createElement('script');
+      s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=' + box.dataset.gtm;
+      document.head.append(s);
+    };
+    // Google sets its cookies on the widest domain it can, so try each one
+    const forget = () => {
+      const parts = location.hostname.split('.');
+      for (const c of document.cookie.split('; ')) {
+        const name = c.split('=')[0];
+        if (!/^_ga(_|$)/.test(name)) continue;
+        document.cookie = `${name}=; Max-Age=0; path=/`;
+        parts.forEach((_, i) => { document.cookie = `${name}=; Max-Age=0; path=/; domain=${parts.slice(i).join('.')}`; });
+      }
+    };
+    for (const b of box.querySelectorAll('button')) b.addEventListener('click', () => {
+      try { localStorage.setItem(KEY, `${b.value}:${Date.now()}`); } catch {}
+      box.hidden = true;
+      if (b.value === 'yes') return load();
+      forget();
+      if (loaded) location.reload();
+    });
+    document.getElementById('consent-open')?.addEventListener('click', () => { box.hidden = false; box.focus(); });
+    // Google writes its cookie once more while a page closes, so after a refusal clear it on arrival too
+    if (choice === 'yes') load(); else if (choice === 'no') forget(); else box.hidden = false; }
+</script>

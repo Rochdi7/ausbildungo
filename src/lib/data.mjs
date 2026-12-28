@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { decode, formatDate, parseDate, plain, slugify } from './text.mjs';
 import { jobKey, sector } from './jobs.mjs';
-import { barePath } from './i18n.mjs';
+import { repair } from './repair.mjs';
 
 export const MIN_TEXT = 500;          // shorter offers stay readable here but are not offered to search engines
 export const MIN_GROUP = 3;           // same for profession / city pages with fewer offers
@@ -35,7 +35,7 @@ function shape(o) {
   };
 }
 
-export const offers = JSON.parse(readFileSync(FILE, 'utf8')).map(shape).sort((a, b) => b.id - a.id);
+export const offers = JSON.parse(readFileSync(FILE, 'utf8')).map(repair).map(shape).sort((a, b) => b.id - a.id);
 
 // The same ad published for several places: the first one is the canonical page of all copies.
 const firstOf = new Map();
@@ -141,7 +141,3 @@ export const nearby = (g) => (g.url.startsWith('/beruf/')
 /** Pay per trade for the guide */
 export const payBySector = (L) => Object.entries(Object.groupBy(offers.filter((o) => o.pay), (o) => o.sector)).filter(([k, list]) => k !== 'city' && list.length >= 8)
   .map(([key, list]) => ({ key, n: list.length, mid: median(payOf(list)) })).sort((a, b) => b.mid - a.mid).map((x) => ({ ...x, value: L.euro(x.mid) }));
-
-const PRIVATE = ['/suche/'];
-const hidden = new Set([...offers, ...professions, ...cities].filter((x) => !x.index).map((x) => x.url).concat(PRIVATE));
-export const inSitemap = (path) => !hidden.has(barePath(path));
