@@ -2,7 +2,8 @@
 import { GUIDES } from '../lib/guides.mjs';
 import { useLang } from '../lib/i18n.mjs';
 import Icon from './Icon.astro';
-const L = useLang(Astro.url), { h: H = 'h3', not } = Astro.props;
+// news: also the articles on current topics
+const L = useLang(Astro.url), { h: H = 'h3', not, news = false } = Astro.props;
 ---
-<ul class="guides">{GUIDES.filter((g) => g.slug !== not).map((g) => <li><img src={`/covers/${g.cover}.svg`} width="1000" height="240" alt={g[L.lang].title} aria-hidden="true" loading="lazy" decoding="async" />
+<ul class="guides">{GUIDES.filter((g) => g.slug !== not && (news || !g.news)).map((g) => <li class:list={{ news: g.news }}><img src={`/covers/${g.cover}.svg`} width="1000" height="240" alt={g[L.lang].title} aria-hidden="true" loading="lazy" decoding="async" />
   <div><H><a href={L.url(g.url)}>{g[L.lang].title}</a></H><p>{g[L.lang].short}</p><span class="see">{L.t.read}<Icon name="arrow" /></span></div></li>)}</ul>

@@ -46,7 +46,7 @@ const pay = payOverview(L), count = L.count(offers.length);
   </section>}
   <section><div class="center"><h2>{t.latest[0]}<mark>{t.latest[1]}</mark></h2><p class="lead">{t.latestLead}</p></div>
     <OfferList offers={latest} /><p class="more"><a class="btn" href={L.url('/ausbildungen/')}>{t.all} <Icon name="arrow" /></a></p></section>
-  <section><div class="center"><h2>{t.guideHead}</h2><p class="lead">{t.guideLead}</p></div><GuideCards /></section>
+  <section><div class="center"><h2>{t.guideHead}</h2><p class="lead">{t.guideLead}</p></div><GuideCards news /></section>
   {pay && <section class="paid">
     <div><span class="big">{pay.median}</span><h2>{t.paid}</h2><p class="lead">{t.paidNote(L.count(pay.total))}</p></div>
     <ul class="bars" aria-label={t.bars}>{pay.bins.map((b) => <li class={b.mid ? 'mid' : undefined}><span>{b.label}</span><span class="bar"><i style={`--w:${b.share}`}></i>{b.n}</span></li>)}</ul>

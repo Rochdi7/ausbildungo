@@ -61,6 +61,9 @@ The privacy page changes with it: `src/pages/[...lang]/datenschutz.astro`.
 
 Texts in three languages: `src/lib/guides.mjs`. Check the facts at least every January (minimum pay, visa rules), then change `CHECKED`. The short answers on the home page (`FAQ`, same file) repeat some of them.
 
+Articles on current topics are guides with three options at the end: `checked` (their own date), `picture` and `news`.
+Their large pictures, also used for shared links, come from `node scripts/articles.mjs`: add the headline there in all three languages.
+
 ## Languages
 
 Arabic is the default at `/`, French is at `/fr/`, German at `/de/`. The offers' own texts stay German.

@@ -41,7 +41,7 @@ const profName = profession && L.names(profession)[0];
           <a class="btn" href={L.url(more)}>{t.similar} <Icon name="arrow" /></a>
         </div>
         <dl class="panel facts">{facts.map(([k, v, url, note]) => <div><dt>{k}</dt><dd>{url ? <a href={L.url(url)}><bdi>{v}</bdi></a> : <bdi>{v}</bdi>}{note && <small><bdi>{note}</bdi></small>}</dd></div>)}</dl>
-        <nav class="panel ready" aria-label={t.guideHead}><h2>{t.guideHead}</h2><ul>{GUIDES.map((g) => <li><a href={L.url(g.url)}>{g[L.lang].title}</a></li>)}</ul></nav>
+        <nav class="panel ready" aria-label={t.guideHead}><h2>{t.guideHead}</h2><ul>{GUIDES.filter((g) => !g.news).map((g) => <li><a href={L.url(g.url)}>{g[L.lang].title}</a></li>)}</ul></nav>
       </div>
       {o.textLength > 0 && <div class="panel prose">
         {t.german && <p class="original">{t.german}</p>}
