@@ -11,11 +11,11 @@ const { g } = Astro.props, L = useLang(Astro.url), { t } = L, c = g[L.lang];
 const html = (s) => inline(s, L.url);
 const table = (block) => (block.sectors ? { head: block.sectors, rows: payBySector(L).map((s) => [t.trade[s.key], s.value, L.n(s.n)]) } : block);
 const id = (i) => `teil-${i + 1}`;
-const picture = g.picture && `/articles/${g.picture}-${L.lang}.png`;
+const picture = `/articles/${g.picture}-${L.lang}.jpg`;
 ---
 <Base title={`${c.seo} | ${BRAND}`} description={c.meta} crumbs={[{ name: t.guide, url: '/ratgeber/' }, { name: c.title, url: g.url }]} article={{ headline: c.title, date: g.checked }} image={picture}>
   <article class="guide">
-    {picture ? <img class="picture" src={picture} width="1200" height="630" alt={c.title} fetchpriority="high" /> : <div class="cover"><img src={`/covers/${g.cover}.svg`} width="1000" height="240" alt="" /></div>}
+    <img class="picture" src={picture} width="1200" height="630" alt={c.title} fetchpriority="high" />
     <div class="panel prose">
       <h1>{c.title}</h1><p class="stand">{t.checked(L.date(formatDate(g.checked)))}</p>
       <p class="intro" set:html={html(c.intro)} />

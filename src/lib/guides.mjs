@@ -5,12 +5,12 @@ export const CHECKED = '2026-12-28';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const inline = (s, url) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, (_, text, path) => `<a href="${url(path)}">${text}</a>`)
   .replace(/_([^_]+)_/g, '<bdi lang="de">$1</bdi>');
-// Options: checked = own date, picture = large picture from scripts/articles.mjs, news = article on a current topic:
+// picture: name of the pictures from scripts/articles.mjs. Options: checked = own date, news = article on a current topic:
 // listed on the home page and under /ratgeber/, not on every offer and profession page (their sitemap dates would all change)
-const guide = (slug, cover, texts, options) => ({ slug, cover, url: `/ratgeber/${slug}/`, checked: CHECKED, ...texts, ...options });
+const guide = (slug, picture, texts, options) => ({ slug, picture, url: `/ratgeber/${slug}/`, checked: CHECKED, ...texts, ...options });
 
 export const GUIDES = [
-  guide('telc-marokko-tunesien', 'exam', {
+  guide('telc-marokko-tunesien', 'telc', {
     ar: {
       title: 'شهادة telc في المغرب وتونس: هل ما زالت مقبولة للفيزا؟', seo: 'شهادة telc في المغرب وتونس: هل تُقبل للفيزا؟', short: 'ماذا قالت السفارة في الرباط، وما وضع تونس، وأي امتحان تختار الآن.',
       meta: 'هل أُلغي امتحان telc في المغرب وتونس؟ ماذا قالت السفارة الألمانية في الرباط عن شهادات telc، وما وضع تونس، وما البديل لفيزا الأوسبيلدونغ.',
@@ -50,8 +50,8 @@ export const GUIDES = [
         ['Vorsicht vor gekauften Zertifikaten', ['Ein echtes Zertifikat „ohne Prüfung“ gibt es nicht. Wer so etwas verkauft, verkauft eine Fälschung.', 'Ein gefälschtes Zertifikat kann zur Ablehnung des Visums und zu rechtlichen Problemen führen.', 'Niemand kann dir das Bestehen oder die Zustimmung der Botschaft garantieren. Lies die [Warnzeichen](/ratgeber/bewerbung/).', 'Prüfe vor dem Bezahlen, ob das Zentrum im offiziellen Verzeichnis des Prüfungsanbieters steht.']],
         ['Was gleich geblieben ist', 'B1 ist weiter das übliche Niveau für das Ausbildungsvisum, viele Pflegeschulen verlangen B2. Alle Voraussetzungen stehen im [Ratgeber zum Visum](/ratgeber/visum/). Du kannst schon jetzt deine [Bewerbung](/ratgeber/bewerbung/) vorbereiten und einen [Beruf](/berufe/) aussuchen.', 'Quellen: Seiten der deutschen Botschaften in Rabat und Tunis zur Berufsausbildung, Mitteilung der Visastelle Rabat, telc-Liste vom Dezember 2026. Dieser Text ist eine allgemeine Erklärung und keine Rechtsberatung.'],
       ] },
-  }, { checked: '2026-12-31', picture: 'telc', news: true }),
-  guide('ausbildung-in-deutschland', 'build', {
+  }, { checked: '2026-12-31', news: true }),
+  guide('ausbildung-in-deutschland', 'ausbildung', {
     ar: {
       title: 'ما هو الأوسبيلدونغ وكيف يعمل؟', seo: 'ما هو الأوسبيلدونغ (Ausbildung) في ألمانيا وكيف يعمل؟', short: 'تعلّم مهنة في شركة ومدرسة مع راتب شهري: المدة والأنواع والمراحل.',
       meta: 'شرح الأوسبيلدونغ في ألمانيا: تدريب مهني في الشركة والمدرسة مع راتب. المدة، الأنواع، فترة التجربة، العطلة، وموعد التقديم.',
@@ -86,7 +86,7 @@ export const GUIDES = [
         ['Und danach?', 'Nach der Abschlussprüfung bist du Fachkraft. Viele Betriebe behalten ihre Azubis, in Anzeigen steht dafür das Wort Übernahme.'],
       ] },
   }),
-  guide('visum', 'auto', {
+  guide('visum', 'visum', {
     ar: {
       title: 'فيزا الأوسبيلدونغ من المغرب والجزائر وتونس ومصر', seo: 'فيزا الأوسبيلدونغ: الشروط ومستوى اللغة والعمر', short: 'فيزا بعقد أو فيزا للبحث: مستوى اللغة والعمر والشهادة والعمل الإضافي.',
       meta: 'شروط فيزا الأوسبيلدونغ في ألمانيا للمغرب والجزائر وتونس ومصر: مستوى B1، العمر، الشهادة، العقد، العمل الإضافي، والإقامة بعد التدريب.',
@@ -124,7 +124,7 @@ export const GUIDES = [
         ['Vorsicht bei Versprechen', 'Niemand kann ein Visum garantieren, darüber entscheiden nur die deutschen Behörden. Zahle niemandem Geld, der ein sicheres Visum verspricht oder Verträge verkauft. Mehr dazu bei den [Warnzeichen](/ratgeber/bewerbung/).', 'Dieser Text ist eine allgemeine Erklärung und keine Rechtsberatung.'],
       ] },
   }),
-  guide('verguetung', 'office', {
+  guide('verguetung', 'verguetung', {
     ar: {
       title: 'كم راتب الأوسبيلدونغ في ألمانيا؟', seo: 'راتب الأوسبيلدونغ في ألمانيا 2027 حسب المجال', short: 'الحد الأدنى في 2027 ورواتب السنة الأولى حسب المجال من عروض حقيقية.',
       meta: 'راتب الأوسبيلدونغ في ألمانيا: الحد الأدنى القانوني لسنة 2027، ورواتب السنة الأولى حسب المجال من عروض حقيقية، وما يبقى بعد الخصومات.',
@@ -159,7 +159,7 @@ export const GUIDES = [
         ['Zwei Angebote vergleichen', 'Schau nicht nur auf die Vergütung. Ein Zimmer in München kostet weit mehr als in einer Kleinstadt, dort kann am Ende mehr übrig bleiben. Vergleiche [Orte](/orte/) und [Berufe](/berufe/) oder [sortiere die Angebote nach Vergütung](/suche/?sort=pay).'],
       ] },
   }),
-  guide('bewerbung', 'design', {
+  guide('bewerbung', 'bewerbung', {
     ar: {
       title: 'ملف التقديم على الأوسبيلدونغ خطوة بخطوة', seo: 'التقديم على الأوسبيلدونغ: السيرة والرسالة والوثائق', short: 'السيرة الذاتية ورسالة التقديم والوثائق، وكلمات الإعلانات، وعلامات الاحتيال.',
       meta: 'كيف تقدّم على الأوسبيلدونغ في ألمانيا: السيرة الذاتية، رسالة التقديم، الوثائق، معنى كلمات الإعلانات الألمانية، وعلامات الاحتيال.',

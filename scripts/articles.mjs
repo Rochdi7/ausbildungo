@@ -1,46 +1,71 @@
-// Draws the large picture of an article, once per language: public/articles/<slug>-<lang>.png (1200 × 630, also the shared-link preview).
-// Run again after changing a headline or the drawing: node scripts/articles.mjs
-import { mkdirSync } from 'node:fs';
+// Designs the pictures of the guides from the photos in scripts/photos (sources and licences: README there).
+//   public/articles/<name>-<lang>.jpg  1200 × 630 with headline: top of the guide and shared-link preview
+//   public/articles/<name>.webp        photo only: guide cards
+// node scripts/articles.mjs [name …]   Needs Google Chrome (CHROME=path if it is not found): it sets the type in the site's own fonts.
+import { execFile } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import sharp from 'sharp';
-import { COLORS as C, mark, wordmark } from '../src/lib/logo.mjs';
+import { COLORS as C, logo } from '../src/lib/logo.mjs';
 
-const W = 1200, H = 630;
-const FONT = 'Cairo, Segoe UI, Arial, sans-serif';
-const r = (x, y, w, h, f, rx = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${more}/>`;
-const c = (x, y, rad, f, more = '') => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${f}" ${more}/>`;
-const line = (d, s, w, more = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-
-// A certificate with an open question, on top of a passport. Deliberately no real logo, seal or coat of arms.
-const seal = Array.from({ length: 12 }, (_, i) => `<rect x="-47" y="-47" width="94" height="94" rx="16" fill="${C.red}" transform="rotate(${i * 7.5})"/>`).join('');
-const telc = `
-<g transform="translate(-150 40) rotate(-13)">${r(-118, -160, 250, 344, '#0000004d', 24, 'transform="translate(10 16)"')}${r(-118, -160, 250, 344, '#1f6f5c', 24)}${r(-118, -160, 26, 344, '#175546', 12)}
-  ${c(18, -30, 58, 'none', 'stroke="#ffd43b" stroke-width="7"')}${line('M-40-30H76M18-88c-34 34-34 82 0 116M18-88c34 34 34 82 0 116', '#ffd43b', 6)}${r(-36, 70, 108, 12, '#ffd43b', 6)}${r(-14, 98, 64, 12, '#ffd43b', 6)}</g>
-<g transform="translate(64 -4) rotate(7)">${r(-158, -206, 316, 412, '#00000059', 20, 'transform="translate(12 18)"')}${r(-158, -206, 316, 412, '#fff', 20)}${r(-138, -186, 276, 372, 'none', 12, 'stroke="#e6e6e1" stroke-width="4"')}
-  ${r(-106, -152, 120, 16, C.ink, 8)}${r(-106, -124, 76, 10, '#c9c9c4', 5)}
-  <text x="0" y="6" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="118" fill="${C.ink}">B1</text>
-  ${[0, 1, 2].map((i) => `${c(-94, 54 + i * 34, 11, '#2fae7a')}${line(`M-99 ${54 + i * 34}l4 4 7-8`, '#fff', 3.5)}${r(-72, 49 + i * 34, [150, 118, 84][i], 10, '#d9d9d4', 5)}`).join('')}
-  <g transform="translate(104 142)">${seal}${c(0, 0, 41, 'none', 'stroke="#ffffff66" stroke-width="3"')}<text x="0" y="25" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="72" fill="#fff">?</text></g></g>`;
-
+// focus: the part of the photo to show, in % from the left and top, for text on the left (fr, de) and on the right (ar); zoom: 1 = whole width
+// light: brightness before the colour grade. yellow: the headline line to highlight
 const ARTICLES = {
-  telc: { art: telc, texts: {
-    ar: { tag: 'المغرب · تونس', lines: ['شهادة telc', 'هل ما زالت', 'مقبولة للفيزا؟'] },
-    fr: { tag: 'Maroc · Tunisie', lines: ['Certificat telc :', 'encore accepté', 'pour le visa ?'] },
-    de: { tag: 'Marokko · Tunesien', lines: ['telc-Zertifikat:', 'Gilt es noch', 'fürs Visum?'] },
-  } },
+  telc: { zoom: 1.15, ltr: [0, 62], rtl: [78, 62], light: 1.25, yellow: 0,
+    ar: ['المغرب · تونس', 'شهادة telc', 'هل ما زالت', 'مقبولة للفيزا؟'], fr: ['Maroc · Tunisie', 'Certificat telc :', 'encore accepté', 'pour le visa ?'], de: ['Marokko · Tunesien', 'telc-Zertifikat:', 'Gilt es noch', 'fürs Visum?'] },
+  ausbildung: { zoom: 1, ltr: [50, 35], rtl: [50, 35], light: .92, yellow: 1,
+    ar: ['الدليل', 'ما هو', 'الأوسبيلدونغ', 'وكيف يعمل؟'], fr: ['Guide', "C'est quoi une", 'Ausbildung ?', 'Le guide simple'], de: ['Ratgeber', 'Was ist eine', 'Ausbildung?', 'Einfach erklärt'] },
+  visum: { zoom: 1.35, ltr: [0, 52], rtl: [60, 52], light: 1.3, yellow: 0,
+    ar: ['الدليل', 'فيزا الأوسبيلدونغ', 'الشروط', 'والوثائق'], fr: ['Guide', 'Visa Ausbildung', 'Conditions', 'et documents'], de: ['Ratgeber', 'Ausbildungsvisum', 'Voraussetzungen', 'und Unterlagen'] },
+  verguetung: { zoom: 1.1, ltr: [30, 60], rtl: [70, 60], light: .9, yellow: 0,
+    ar: ['الدليل · 2027', 'كم الراتب', 'أثناء', 'الأوسبيلدونغ؟'], fr: ['Guide · 2027', 'Quel salaire', 'pendant une', 'Ausbildung ?'], de: ['Ratgeber · 2027', 'Wie viel Geld', 'gibt es in der', 'Ausbildung?'] },
+  bewerbung: { zoom: 1, ltr: [50, 70], rtl: [50, 70], light: .9, yellow: 0,
+    ar: ['الدليل', 'ملف التقديم', 'على الأوسبيلدونغ', 'خطوة بخطوة'], fr: ['Guide', 'Candidature', 'Ausbildung', 'étape par étape'], de: ['Ratgeber', 'Bewerbung', 'um eine Ausbildung', 'Schritt für Schritt'] },
+};
+
+const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
+if (!CHROME) { console.error('Google Chrome not found: set CHROME to its path.'); process.exit(1); }
+const only = process.argv.slice(2), run = promisify(execFile), dir = mkdtempSync(join(tmpdir(), 'articles-'));
+const data = (buffer, type) => `data:${type};base64,${buffer.toString('base64')}`;
+const font = (pkg, set) => data(readFileSync(`node_modules/@fontsource-variable/${pkg}/files/${pkg}-${set}-wght-normal.woff2`), 'font/woff2');
+const FONTS = `@font-face{font-family:G;src:url(${font('geist', 'latin')});font-weight:100 900}@font-face{font-family:K;src:url(${font('cairo', 'arabic')});font-weight:200 1000;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}`;
+
+const page = (a, lang, photo) => {
+  const rtl = lang === 'ar', [tag, ...lines] = a[lang], [fx, fy] = a[rtl ? 'rtl' : 'ltr'];
+  const X = (n) => (rtl ? 1200 - n : n), edge = (top, bottom, w) => `${X(top)},0 ${X(top + w)},0 ${X(bottom + w)},630 ${X(bottom)},630`;
+  return `<!doctype html><html lang="${lang}" dir="${rtl ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${FONTS}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;background:${C.ink};font-family:G,K,sans-serif;color:#fff}
+.photo{position:absolute;inset-block:0;${rtl ? 'left' : 'right'}:0;width:780px;overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${fx}% ${fy}%;transform:scale(${a.zoom});transform-origin:${fx}% ${fy}%;filter:brightness(${a.light}) contrast(1.08) saturate(.92)}
+.photo::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(200deg,#ffb02e55,#d92b2022 45%,#16161a99);mix-blend-mode:soft-light}
+.photo::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(${rtl ? 270 : 90}deg,#16161acc,#16161a00 55%),linear-gradient(0deg,#16161a99,#16161a00 40%)}
+svg.cut{position:absolute;inset:0;z-index:3}
+.text{position:absolute;z-index:4;inset-block:0;inset-inline-start:72px;width:640px;display:flex;flex-direction:column;justify-content:center;padding-bottom:62px}
+.tag{align-self:flex-start;background:${C.red};border-radius:9px;padding:${rtl ? '5px 18px 8px' : '8px 18px 9px'};font-size:25px;font-weight:700;line-height:1.3;margin-bottom:26px}
+h1{font-weight:${rtl ? 900 : 800};letter-spacing:${rtl ? 0 : '-.035em'};line-height:${rtl ? 1.32 : 1.08}}h1 span{display:block;width:max-content}h1 .y{color:#ffd43b}
+.logo{position:absolute;z-index:4;bottom:44px;${rtl ? 'right' : 'left'}:72px;height:46px}.logo svg{height:46px;width:auto;display:block}
+</style><div class="photo"><img src="${photo}"></div>
+<svg class="cut" width="1200" height="630"><polygon points="${X(0)},0 ${X(640)},0 ${X(470)},630 ${X(0)},630" fill="${C.ink}"/><polygon points="${edge(640, 470, 12)}" fill="${C.red}"/><polygon points="${edge(652, 482, 7)}" fill="${C.yellow}"/></svg>
+<div class="text"><p class="tag">${tag}</p><h1>${lines.map((l, i) => `<span${i === a.yellow ? ' class="y"' : ''}>${l}</span>`).join('')}</h1></div><div class="logo" dir="ltr">${logo(C.white, C.yellow)}</div>
+<script>document.fonts.ready.then(()=>{const h=document.querySelector('h1'),rtl=${rtl};let s=${rtl ? 80 : 76};
+// every line has to end before the slanted edge
+const fits=()=>{h.style.fontSize=s+'px';return [...h.children].every(e=>{const b=e.getBoundingClientRect(),end=rtl?1200-b.left:b.right;return end<640-170*b.bottom/630-26})};while(!fits()&&s>40)s--})</script></html>`;
 };
 
 mkdirSync('public/articles', { recursive: true });
-for (const [slug, { art, texts }] of Object.entries(ARTICLES)) for (const [lang, { tag, lines }] of Object.entries(texts)) {
-  const rtl = lang === 'ar', x = rtl ? W - 80 : 80, side = rtl ? 320 : 895, size = rtl ? 82 : 64;
-  const text = (s, y, px, fill, weight = 800) => `<text x="${x}" y="${y}" ${rtl ? 'direction="rtl"' : ''} text-anchor="start" font-family="${FONT}" font-weight="${weight}" font-size="${px}" fill="${fill}">${s}</text>`;
-  const tagWidth = tag.length * 15 + 56;
-  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
-<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffc91f"/><stop offset="1" stop-color="#ffb02e"/></radialGradient></defs>
-${r(0, 0, W, H, C.ink)}${c(side, 315, 420, '#1f1f25')}${c(side, 315, 345, '#2a2a32')}${c(side, 315, 268, 'url(#glow)')}
-${[[-300, -210, 9], [290, -235, 13], [330, 190, 8], [-318, 170, 12]].map(([dx, dy, s], i) => c(side + dx, 315 + dy, s, i % 2 ? C.red : '#ffd43b')).join('')}
-<g transform="translate(${side} 315)">${art}</g>
-${r(rtl ? x - tagWidth : x, 96, tagWidth, 54, C.red, 27)}<text x="${rtl ? x - tagWidth / 2 : x + tagWidth / 2}" y="132" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="27" fill="#fff">${tag}</text>
-${lines.map((s, i) => text(s, 248 + i * (size * 1.28), size, i ? '#fff' : '#ffd43b')).join('')}
-<g transform="translate(${rtl ? x - 268 : x} 520) scale(.82)">${mark(C.white)}<g transform="translate(76 8) scale(.42)">${wordmark(C.white, C.yellow)}</g></g>
-</svg>`)).png({ palette: true, quality: 90 }).toFile(`public/articles/${slug}-${lang}.png`);
+const jobs = [];
+for (const [name, a] of Object.entries(ARTICLES).filter(([n]) => !only.length || only.includes(n))) {
+  const file = readFileSync(`scripts/photos/${name}.jpg`), photo = data(file, 'image/jpeg');
+  jobs.push(() => sharp(file).resize(900, 420, { fit: 'cover', position: name === 'telc' ? 'south' : 'centre' }).modulate({ brightness: Math.min(a.light, 1.45), saturation: .95 }).linear(1.06, -6).webp({ quality: 76 }).toFile(`public/articles/${name}.webp`));
+  for (const lang of ['ar', 'fr', 'de']) jobs.push(async () => {
+    const html = join(dir, `${name}-${lang}.html`), png = join(dir, `${name}-${lang}.png`);
+    writeFileSync(html, page(a, lang, photo));
+    await run(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', `--user-data-dir=${join(dir, `profile-${name}-${lang}`)}`, '--window-size=1200,630', '--virtual-time-budget=3000', `--screenshot=${png}`, pathToFileURL(html).href], { timeout: 60000 });
+    await sharp(png).jpeg({ quality: 84, mozjpeg: true }).toFile(`public/articles/${name}-${lang}.jpg`);
+  });
 }
+try { await Promise.all([0, 1, 2, 3].map(async () => { for (let job; (job = jobs.shift());) await job(); })); }
+finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); }
