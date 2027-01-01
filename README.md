@@ -61,7 +61,7 @@ The privacy page changes with it: `src/pages/[...lang]/datenschutz.astro`.
 
 Texts in three languages: `src/lib/guides.mjs`. Check the facts at least every January (minimum pay, visa rules), then change `CHECKED`. The short answers on the home page (`FAQ`, same file) repeat some of them.
 
-Articles on current topics are guides with two options at the end: `checked` (their own date) and `news`.
+Articles of the blog (`/blog/`) are in the same file, with two options at the end: `checked` (their own date) and `news: true`. The newest stands first.
 
 Pictures of the guides, also used for shared links: put a free photo into `scripts/photos/` (note source and licence in the README there),
 add the headline in all three languages to `scripts/articles.mjs` and run `node scripts/articles.mjs <name>`. It needs Google Chrome.

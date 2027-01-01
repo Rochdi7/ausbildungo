@@ -1,10 +1,20 @@
 ---
-import { GUIDES } from '../lib/guides.mjs';
+// One lead article beside compact rows; without a lead article, the rows stand in two columns.
+import { GUIDES, minutes } from '../lib/guides.mjs';
 import { useLang } from '../lib/i18n.mjs';
+import { formatDate } from '../lib/text.mjs';
 import { PHOTOS } from '../lib/images.mjs';
 import Icon from './Icon.astro';
-// news: also the articles on current topics
-const L = useLang(Astro.url), { h: H = 'h3', not, news = false } = Astro.props;
+// news: also the articles of the blog. details: topic and reading time. Without both the cards stand on every profession and place page:
+// a changed word there gives all of them a new sitemap date.
+const L = useLang(Astro.url), { t } = L, { h: H = 'h3', not, news = false, details = news } = Astro.props;
+const all = GUIDES.filter((g) => g.slug !== not && (news || !g.news)), lead = all.find((g) => g.news);
+const list = lead ? [lead, ...all.filter((g) => g !== lead)] : all;
 ---
-<ul class="guides">{GUIDES.filter((g) => g.slug !== not && (news || !g.news)).map((g) => <li class:list={{ news: g.news }}><img src={`/articles/${g.picture}.webp`} width="900" height="420" alt={PHOTOS[g.picture][L.lang][0]} loading="lazy" decoding="async" />
-  <div><H><a href={L.url(g.url)}>{g[L.lang].title}</a></H><p>{g[L.lang].short}</p><span class="see">{L.t.read}<Icon name="arrow" /></span></div></li>)}</ul>
+<ul class:list={['guides', { split: lead }]} style={lead && `--rows:${Math.min(list.length - 1, 4)}`}>{list.map((g) => { const c = g[L.lang]; return <li class:list={{ main: g === lead }}>
+  <div class="shot"><img src={`/articles/${g.picture}${g === lead ? '-large' : ''}.webp`} width={g === lead ? 1400 : 900} height={g === lead ? 980 : 420} alt={PHOTOS[g.picture][L.lang][0]} loading="lazy" decoding="async" /></div>
+  <div class="body">
+    {details && <p class="meta"><span class="topic">{t.topics[g.picture]}</span><span class="time"><Icon name="clock" />{t.minutes(minutes(c))}</span></p>}
+    <H><a href={L.url(g.url)}>{c.title}</a></H><p class="short">{c.short}</p>
+    {g === lead ? <div class="foot"><span class="see">{t.readNews}<Icon name="arrow" /></span><small>{t.checked(L.date(formatDate(g.checked)))}</small></div> : !details && <span class="see">{t.read}<Icon name="arrow" /></span>}
+  </div></li>; })}</ul>

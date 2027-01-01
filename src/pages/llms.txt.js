@@ -15,8 +15,8 @@ export const GET = () => new Response([
 
 The offers are examples for information and may no longer be open; the site takes no applications. Pay figures are medians counted from these offers, before deductions. The guides were last checked on ${CHECKED} and are not legal advice. Arabic pages are at /, French at /fr/, German at /de/; each language has its own words in the addresses, except the offers, which are at /ausbildung/ in all three.
 `,
-  ...Object.keys(LANGS).map((l) => { const L = inLang(l); return section(`Guides (${LANGS[l].name})`, GUIDES.map((g) => link(L, g.url, g[l].title, g[l].meta))); }),
-  section('Browse', Object.keys(LANGS).flatMap((l) => { const L = inLang(l), { t } = L; return [link(L, '/', `${BRAND} (${LANGS[l].name})`, t.tagline), link(L, '/ausbildungen/', t.allTitle), link(L, '/berufe/', t.jobsTitle), link(L, '/orte/', t.placesTitle), link(L, '/ueber/', t.about)]; })),
+  ...Object.keys(LANGS).map((l) => { const L = inLang(l); return section(`Guides and blog (${LANGS[l].name})`, GUIDES.map((g) => link(L, g.url, g[l].title, g[l].meta))); }),
+  section('Browse', Object.keys(LANGS).flatMap((l) => { const L = inLang(l), { t } = L; return [link(L, '/', `${BRAND} (${LANGS[l].name})`, t.tagline), link(L, '/ausbildungen/', t.allTitle), link(L, '/berufe/', t.jobsTitle), link(L, '/orte/', t.placesTitle), link(L, '/blog/', t.blogTitle), link(L, '/ueber/', t.about)]; })),
   section('Professions with most offers (German pages)', groups(professions)),
   section('Federal states (German pages)', groups(regions)),
 ].join('\n'));

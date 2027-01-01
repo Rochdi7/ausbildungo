@@ -7,5 +7,5 @@ export const getStaticPaths = () => langPaths('/ratgeber/');
 const { t } = useLang(Astro.url);
 ---
 <Base title={`${t.guideTitle} | ${BRAND}`} description={t.guideMeta} crumbs={[{ name: t.guide, url: '/ratgeber/' }]}>
-  <section><h1>{t.guideTitle}</h1><p class="lead">{t.guideLead}</p><GuideCards h="h2" news /></section>
+  <section><h1>{t.guideTitle}</h1><p class="lead">{t.guideLead}</p><GuideCards h="h2" details /></section>
 </Base>

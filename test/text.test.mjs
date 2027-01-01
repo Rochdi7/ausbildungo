@@ -59,6 +59,9 @@ test('every old address is forwarded once, straight to the new one', () => {
     assert.equal(follow(L.url(path)), null);
   }
   for (const path of ['/', '/fr/', '/de/berufe/', '/de/ratgeber/visum/', '/ausbildung/koch-berlin-1/', '/fr/ausbildung/koch-berlin-1/']) assert.equal(follow(path), null);
+  // the telc article moved from the guides to the blog
+  for (const l of ['ar', 'fr', 'de']) assert.equal(follow(bases[l] + '/ratgeber/telc-marokko-tunesien/'), inLang(l).url('/blog/telc-marokko-tunesien/'));
+  assert.equal(follow('/fr/blog/'), null);
   assert.equal(new Set(redirects(bases).map(([from]) => from)).size, rules.length);
 });
 test('every guide has its words in the address and its picture a description, in every language', () => {

@@ -1,0 +1,36 @@
+---
+// One guide or one article of the blog.
+import Base from '../layouts/Base.astro';
+import GuideCards from './GuideCards.astro';
+import { inline } from '../lib/guides.mjs';
+import { payBySector } from '../lib/data.mjs';
+import { formatDate } from '../lib/text.mjs';
+import { BRAND } from '../lib/site.mjs';
+import { PHOTOS } from '../lib/images.mjs';
+import { useLang } from '../lib/i18n.mjs';
+const { g } = Astro.props, L = useLang(Astro.url), { t } = L, c = g[L.lang];
+const html = (s) => inline(s, L.url);
+const table = (block) => (block.sectors ? { head: block.sectors, rows: payBySector(L).map((s) => [t.trade[s.key], s.value, L.n(s.n)]) } : block);
+const id = (i) => `teil-${i + 1}`;
+const [shows, caption] = PHOTOS[g.picture][L.lang];
+const picture = { src: `/articles/${g.picture}-${L.lang}.jpg`, width: 1200, height: 630, alt: `${c.title} ${shows}.`, caption, description: `${shows}. ${c.short}` };
+---
+<Base title={`${c.seo} | ${BRAND}`} description={c.meta} crumbs={[g.news ? { name: t.blog, url: '/blog/' } : { name: t.guide, url: '/ratgeber/' }, { name: c.title, url: g.url }]} article={{ headline: c.title, date: g.checked, type: g.news ? 'BlogPosting' : 'Article' }} picture={picture}>
+  <article class="guide">
+    <figure class="picture"><img src={picture.src} width={picture.width} height={picture.height} alt={picture.alt} fetchpriority="high" /><figcaption>{caption}</figcaption></figure>
+    <div class="panel prose">
+      <h1>{c.title}</h1><p class="stand">{t.checked(L.date(formatDate(g.checked)))}</p>
+      <p class="intro" set:html={html(c.intro)} />
+      <nav class="toc" aria-label={t.toc}><h2>{t.toc}</h2><ol>{c.parts.map(([h], i) => <li><a href={`#${id(i)}`}>{h}</a></li>)}</ol></nav>
+      {c.parts.map(([h, ...blocks], i) => <><h2 id={id(i)}>{h}</h2>{blocks.map((b) => {
+        if (typeof b === 'string') return <p set:html={html(b)} />;
+        if (Array.isArray(b)) return <ul>{b.map((x) => <li set:html={html(x)} />)}</ul>;
+        if (b.steps) return <ol>{b.steps.map((x) => <li set:html={html(x)} />)}</ol>;
+        if (b.note) return <p class="tip" set:html={html(b.note)} />;
+        const { head, rows } = table(b);
+        return <div class="scroll" tabindex="0" role="region" aria-label={h}><table><thead><tr>{head.map((x) => <th scope="col">{x}</th>)}</tr></thead><tbody>{rows.map((r) => <tr>{r.map((x, n) => (n ? <td set:html={html(x)} /> : <th scope="row" set:html={html(x)} />))}</tr>)}</tbody></table></div>;
+      })}</>)}
+    </div>
+  </article>
+  <section><h2>{t.guideMore}</h2><GuideCards not={g.slug} news /></section>
+</Base>

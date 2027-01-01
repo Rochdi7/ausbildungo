@@ -1,0 +1,12 @@
+---
+// The blog: articles on current topics first, then the guides.
+import Base from '../../../layouts/Base.astro';
+import GuideCards from '../../../components/GuideCards.astro';
+import { BRAND } from '../../../lib/site.mjs';
+import { langPaths, useLang } from '../../../lib/i18n.mjs';
+export const getStaticPaths = () => langPaths('/blog/');
+const { t } = useLang(Astro.url);
+---
+<Base title={`${t.blogTitle} | ${BRAND}`} description={t.blogMeta} crumbs={[{ name: t.blog, url: '/blog/' }]}>
+  <section><h1>{t.blogTitle}</h1><p class="lead">{t.blogLead}</p><GuideCards h="h2" news /></section>
+</Base>

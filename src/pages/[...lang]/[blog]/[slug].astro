@@ -1,0 +1,7 @@
+---
+import GuidePage from '../../../components/GuidePage.astro';
+import { GUIDES } from '../../../lib/guides.mjs';
+import { LANG_PARAMS, pathParams } from '../../../lib/i18n.mjs';
+export const getStaticPaths = () => LANG_PARAMS.flatMap((lang) => GUIDES.filter((g) => g.news).map((g) => ({ params: pathParams(lang, g.url), props: { g } })));
+---
+<GuidePage {...Astro.props} />

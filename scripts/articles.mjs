@@ -1,6 +1,7 @@
 // Designs the pictures of the guides from the photos in scripts/photos (sources and licences: README there).
 //   public/articles/<name>-<lang>.jpg  1200 × 630 with headline: top of the guide and shared-link preview
 //   public/articles/<name>.webp        photo only: guide cards
+//   public/articles/<name>-large.webp  the same, larger: for articles on current topics (large: true), which lead the cards
 // node scripts/articles.mjs [name …]   Needs Google Chrome (CHROME=path if it is not found): it sets the type in the site's own fonts.
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ import { COLORS as C, logo } from '../src/lib/logo.mjs';
 // focus: the part of the photo to show, in % from the left and top, for text on the left (fr, de) and on the right (ar); zoom: 1 = whole width
 // light: brightness before the colour grade. yellow: the headline line to highlight
 const ARTICLES = {
-  telc: { zoom: 1.15, ltr: [0, 62], rtl: [78, 62], light: 1.25, yellow: 0,
+  telc: { large: true, zoom: 1.15, ltr: [0, 62], rtl: [78, 62], light: 1.25, yellow: 0,
     ar: ['المغرب · تونس', 'شهادة telc', 'هل ما زالت', 'مقبولة للفيزا؟'], fr: ['Maroc · Tunisie', 'Certificat telc :', 'encore accepté', 'pour le visa ?'], de: ['Marokko · Tunesien', 'telc-Zertifikat:', 'Gilt es noch', 'fürs Visum?'] },
   ausbildung: { zoom: 1, ltr: [50, 35], rtl: [50, 35], light: .92, yellow: 1,
     ar: ['الدليل', 'ما هو', 'الأوسبيلدونغ', 'وكيف يعمل؟'], fr: ['Guide', "C'est quoi une", 'Ausbildung ?', 'Le guide simple'], de: ['Ratgeber', 'Was ist eine', 'Ausbildung?', 'Einfach erklärt'] },
@@ -59,7 +60,7 @@ mkdirSync('public/articles', { recursive: true });
 const jobs = [];
 for (const [name, a] of Object.entries(ARTICLES).filter(([n]) => !only.length || only.includes(n))) {
   const file = readFileSync(`scripts/photos/${name}.jpg`), photo = data(file, 'image/jpeg');
-  jobs.push(() => sharp(file).resize(900, 420, { fit: 'cover', position: name === 'telc' ? 'south' : 'centre' }).modulate({ brightness: Math.min(a.light, 1.45), saturation: .95 }).linear(1.06, -6).webp({ quality: 76 }).toFile(`public/articles/${name}.webp`));
+  for (const [size, w, h] of [['', 900, 420], ...(a.large ? [['-large', 1400, 980]] : [])]) jobs.push(() => sharp(file).resize(w, h, { fit: 'cover', position: name === 'telc' ? 'south' : 'centre' }).modulate({ brightness: Math.min(a.light, 1.45), saturation: .95 }).linear(1.06, -6).webp({ quality: 76 }).toFile(`public/articles/${name}${size}.webp`));
   for (const lang of ['ar', 'fr', 'de']) jobs.push(async () => {
     const html = join(dir, `${name}-${lang}.html`), png = join(dir, `${name}-${lang}.png`);
     writeFileSync(html, page(a, lang, photo));

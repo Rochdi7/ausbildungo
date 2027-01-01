@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
@@ -14,10 +15,13 @@ const forward = ({ dir }) => { const file = new URL('.htaccess', dir), text = re
 if (!SITE_URL) console.warn('SITE_URL is empty: this build is hidden from search engines.');
 if (!OPERATOR_READY) console.warn('OPERATOR_* is incomplete: fill it in before going live (Impressum).');
 
+// Astro empties dist/ with rmSync, which on Windows leaves folders with Arabic names behind: pages that no longer exist would be uploaded
+const empty = () => rm(new URL('dist/', import.meta.url), { recursive: true, force: true, maxRetries: 3 });
+
 export default defineConfig({
   site: SITE_URL || 'http://localhost:4321',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   build: { inlineStylesheets: 'never', concurrency: 4 },
-  integrations: [sitemap({ serialize: pages.entry }), { name: 'sitemap-dates', hooks: { 'astro:build:done': pages.save } }, ...(SITE_URL ? [{ name: 'old-addresses', hooks: { 'astro:build:done': forward } }] : [])],
+  integrations: [{ name: 'empty-dist', hooks: { 'astro:build:start': empty } }, sitemap({ serialize: pages.entry }), { name: 'sitemap-dates', hooks: { 'astro:build:done': pages.save } }, ...(SITE_URL ? [{ name: 'old-addresses', hooks: { 'astro:build:done': forward } }] : [])],
 });

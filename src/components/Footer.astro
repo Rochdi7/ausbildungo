@@ -7,7 +7,7 @@ import { useLang } from '../lib/i18n.mjs';
 const L = useLang(Astro.url), { t } = L, seen = new Set();
 const jobs = professions.map((g) => [L.url(g.url), L.names(g)[0]]).filter(([, name]) => name.length <= 30 && !seen.has(name) && seen.add(name)).slice(0, 5);
 const columns = [
-  [t.browse, [[L.url('/ausbildungen/'), t.offers], [L.url('/berufe/'), t.jobs], [L.url('/orte/'), t.places], [L.url('/suche/'), t.search], [L.url('/ratgeber/'), t.guide]]],
+  [t.browse, [[L.url('/ausbildungen/'), t.offers], [L.url('/berufe/'), t.jobs], [L.url('/orte/'), t.places], [L.url('/suche/'), t.search], [L.url('/ratgeber/'), t.guide], [L.url('/blog/'), t.blog]]],
   [t.popular, jobs],
   [t.states, regions.slice(0, 5).map((g) => [L.url(g.url), L.names(g)[0]])],
 ];

@@ -16,14 +16,15 @@ const WORDS = {
   '/impressum': ['بيانات-الناشر', 'mentions-legales'],
   '/datenschutz': ['الخصوصية', 'confidentialite'],
   '/ratgeber': ['دليل', 'guide'],
-  '/ratgeber/telc-marokko-tunesien': ['شهادة-telc-المغرب-تونس', 'telc-maroc-tunisie-visa'],
+  '/blog': ['مدونة', 'blog'],
+  '/blog/telc-marokko-tunesien': ['شهادة-telc-المغرب-تونس', 'telc-maroc-tunisie-visa'],
   '/ratgeber/ausbildung-in-deutschland': ['الأوسبيلدونغ-في-ألمانيا', 'ausbildung-en-allemagne'],
   '/ratgeber/visum': ['فيزا-الأوسبيلدونغ', 'visa-ausbildung-allemagne'],
   '/ratgeber/verguetung': ['راتب-الأوسبيلدونغ', 'salaire-ausbildung-allemagne'],
   '/ratgeber/bewerbung': ['التقديم-على-الأوسبيلدونغ', 'candidature-ausbildung-allemagne'],
 };
 // [address that is no longer used, German path, language]
-const MOVED = [];
+const MOVED = ['ar', 'fr', 'de'].map((lang) => ['/ratgeber/telc-marokko-tunesien', '/blog/telc-marokko-tunesien', lang]);
 
 const words = { ar: new Map(), fr: new Map() }, german = { ar: new Map(), fr: new Map() };
 const parent = (path) => path.slice(0, path.lastIndexOf('/'));

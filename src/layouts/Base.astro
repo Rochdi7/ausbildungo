@@ -13,7 +13,7 @@ import { LANGS, barePath, inLang, useLang } from '../lib/i18n.mjs';
 // canonical and the crumbs' addresses come without the language prefix
 const L = useLang(Astro.url), { t } = L, path = barePath(Astro.url.pathname);
 const { title, description, canonical = path, index = true, crumbs = [], picture, article } = Astro.props;
-const MENU = [['/ausbildungen/', t.offers, 'cards'], ['/berufe/', t.jobs, 'work', '/beruf/'], ['/orte/', t.places, 'pin', '/stadt/', '/bundesland/'], ['/ratgeber/', t.guide, 'book'], ['/suche/', t.search, 'search']];
+const MENU = [['/ausbildungen/', t.offers, 'cards'], ['/berufe/', t.jobs, 'work', '/beruf/'], ['/orte/', t.places, 'pin', '/stadt/', '/bundesland/'], ['/ratgeber/', t.guide, 'book'], ['/blog/', t.blog, 'news'], ['/suche/', t.search, 'search']];
 const here = (...all) => (all.some((p) => path.startsWith(p)) ? 'page' : undefined);
 const abs = (p) => new URL(p, Astro.site).href;
 // the picture shown when the page is shared; drawings (svg) are not accepted there
@@ -24,7 +24,7 @@ const trail = (crumbs.length ? [{ name: t.home, url: '/' }, ...crumbs] : []).map
 const ld = trail.length
   ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.url) })) }
   : { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, inLanguage: L.lang, url: abs(L.url('/')), publisher: ORG };
-const story = article && { '@context': 'https://schema.org', '@type': 'Article', headline: article.headline, description, inLanguage: L.lang, datePublished: article.date, dateModified: article.date, image: photo, mainEntityOfPage: abs(L.url(canonical)), author: ORG, publisher: ORG };
+const story = article && { '@context': 'https://schema.org', '@type': article.type, headline: article.headline, description, inLanguage: L.lang, datePublished: article.date, dateModified: article.date, image: photo, mainEntityOfPage: abs(L.url(canonical)), author: ORG, publisher: ORG };
 const view = !article && photo && { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: abs(L.url(canonical)), inLanguage: L.lang, primaryImageOfPage: photo };
 const own = canonical === path, missing = path.startsWith('/404');
 const versions = Object.keys(LANGS).map((l) => [l, inLang(l).url(missing ? '/' : path)]);
