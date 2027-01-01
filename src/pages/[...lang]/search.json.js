@@ -1,6 +1,6 @@
 import { offers } from '../../lib/data.mjs';
 import { findWords, inLang, langPaths } from '../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/');
 // Order of the fields: see suche.astro
 export const GET = ({ params }) => {
   const L = inLang(params.lang);

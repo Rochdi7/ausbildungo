@@ -1,7 +1,0 @@
----
-import GroupPage from '../../../../components/GroupPage.astro';
-import { regions as groups } from '../../../../lib/data.mjs';
-import { LANG_PARAMS } from '../../../../lib/i18n.mjs';
-export const getStaticPaths = ({ paginate }) => LANG_PARAMS.flatMap((lang) => groups.flatMap((g) => paginate(g.offers, { params: { lang, slug: g.slug }, props: { g }, pageSize: 48 })));
----
-<GroupPage {...Astro.props} place />

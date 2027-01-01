@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, GTM_ID, OPERATOR, OPERATOR_READY } from '../../lib/site.mjs';
 import { langPaths, useLang } from '../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/datenschutz/');
 const L = useLang(Astro.url), { t } = L;
 const who = OPERATOR_READY && `${OPERATOR.name}, ${OPERATOR.address}, ${OPERATOR.email}`;
 // only listed while analytics is switched on

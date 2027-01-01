@@ -70,6 +70,11 @@ add the headline in all three languages to `scripts/articles.mjs` and run `node 
 
 Arabic is the default at `/`, French is at `/fr/`, German at `/de/`. The offers' own texts stay German.
 
+- Addresses: `src/lib/paths.mjs` gives each German path its Arabic and French words. The code always uses the German path (`L.url('/ratgeber/visum/')`);
+  folders in brackets in `src/pages` are filled with the word of the language. The offers stay at `/ausbildung/` in all languages.
+  A new guide needs a line there. The build writes a permanent redirect for every former address into `dist/.htaccess`. To change a word that is already live, add its old address to `MOVED`.
+- What the pictures show (alt texts, captions, descriptions): `src/lib/images.mjs`.
+
 - Interface texts, regions, dates, durations: `src/lib/i18n.mjs`.
 - Professions: `src/lib/jobs.mjs` gives each German profession a field name in Arabic and French plus extra search words.
   A new profession without a match is shown in German.

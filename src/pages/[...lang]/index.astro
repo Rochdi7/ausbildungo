@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import OfferList from '../../components/OfferList.astro';
 import GroupIndex from '../../components/GroupIndex.astro';
 import Search from '../../components/Search.astro';
+import { logoOf } from '../../lib/images.mjs';
 import Logo from '../../components/Logo.astro';
 import Title from '../../components/Title.astro';
 import Icon from '../../components/Icon.astro';
@@ -11,7 +12,7 @@ import { offers, professions, regions, payOverview } from '../../lib/data.mjs';
 import { BRAND } from '../../lib/site.mjs';
 import { FAQ, inline } from '../../lib/guides.mjs';
 import { langPaths, useLang } from '../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/');
 const L = useLang(Astro.url), { t } = L;
 const good = offers.filter((o) => o.index && o.logo && o.pay && o.start);
 const companies = new Set(), jobs = new Set(), sectors = new Map(), labels = new Set();
@@ -42,7 +43,7 @@ const pay = payOverview(L), count = L.count(offers.length);
   </section>
   {belt.length > 8 && <section class="strip">
     <p>{t.strip}</p>
-    <div class="belt" aria-hidden="true"><div>{[...belt, ...belt].map(([src, company]) => <img src={src} alt={`Logo ${company}`} width="120" height="52" loading="lazy" decoding="async" />)}</div></div>
+    <div class="belt" aria-hidden="true"><div>{[...belt, ...belt].map(([src, company]) => <img src={src} alt={logoOf[L.lang](company)} width="120" height="52" loading="lazy" decoding="async" />)}</div></div>
   </section>}
   <section><div class="center"><h2>{t.latest[0]}<mark>{t.latest[1]}</mark></h2><p class="lead">{t.latestLead}</p></div>
     <OfferList offers={latest} /><p class="more"><a class="btn" href={L.url('/ausbildungen/')}>{t.all} <Icon name="arrow" /></a></p></section>

@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { decode, formatDate, parseDate, plain, slugify } from './text.mjs';
-import { jobKey, sector } from './jobs.mjs';
+import { job, jobKey, sector } from './jobs.mjs';
+import { REGIONS } from './i18n.mjs';
+import { addNames } from './paths.mjs';
 import { repair } from './repair.mjs';
 
 export const MIN_TEXT = 500;          // shorter offers stay readable here but are not offered to search engines
@@ -66,6 +68,10 @@ export const professions = groupBy('profession', 'beruf', jobKey).filter((g) => 
 export const regions = groupBy('region', 'bundesland');
 // Berlin, Hamburg and Bremen already have their Bundesland page
 export const cities = groupBy('city', 'stadt').filter((c) => !regions.some((r) => r.slug === c.slug));
+
+// /fr/metier/cuisine-koch-koechin/ keeps the German word, because people search for it too; cities keep their German name
+addNames(professions, (g) => { const j = job(g.name); return j && [j.ar, j.fr]; }, true);
+addNames(regions, (g) => REGIONS[g.name]);
 
 const lookup = new Map([professions, regions, cities].map((groups) => [groups, new Map(groups.map((g) => [g.key, g]))]));
 export const groupOf = (groups, name) => (name ? lookup.get(groups).get(groups === professions ? jobKey(name) : slugify(name)) : undefined);

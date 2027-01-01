@@ -1,6 +1,7 @@
 // Languages: Arabic is the default and lives at /, the others at /fr/ and /de/. The offers' own texts stay German.
 import { job } from './jobs.mjs';
 import { shorten } from './text.mjs';
+import { germanPath, localPath } from './paths.mjs';
 
 export const LANGS = {
   ar: { base: '', dir: 'rtl', locale: 'ar-MA', og: 'ar_AR', name: 'العربية' },
@@ -8,15 +9,24 @@ export const LANGS = {
   de: { base: '/de', dir: 'ltr', locale: 'de-DE', og: 'de_DE', name: 'Deutsch' },
 };
 export const LANG_PARAMS = [undefined, 'fr', 'de'];                 // [...lang] in src/pages
-export const langPaths = () => LANG_PARAMS.map((lang) => ({ params: { lang } }));
-export const barePath = (path) => path.replace(/^\/(fr|de)(?=\/|$)/, '') || '/';
+/** Values for the folders in brackets of one page: the first is named after its German word, the second is [slug] */
+export function pathParams(lang, path) {
+  const [first] = path.split('/').filter(Boolean), [word, slug] = first ? localPath(lang ?? 'ar', path).split('/').filter(Boolean) : [];
+  return { lang, ...(word && { [first]: word }), ...(slug && { slug }) };
+}
+export const langPaths = (path) => LANG_PARAMS.map((lang) => ({ params: pathParams(lang, path) }));
+/** The German path behind any address of the site: pages are compared and linked by it */
+export function barePath(address) {
+  const [, lang = 'ar', path] = decodeURI(address).match(/^(?:\/(fr|de)(?=\/|$))?(.*)$/);
+  return germanPath(lang, path) || '/';
+}
 
 const MONTHS = {
   ar: 'يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' '),
   fr: 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' '),
   de: 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(' '),
 };
-const REGIONS = {
+export const REGIONS = {
   'Nordrhein-Westfalen': ['شمال الراين وستفاليا', 'Rhénanie-du-Nord-Westphalie'], Bayern: ['بافاريا', 'Bavière'], Niedersachsen: ['ساكسونيا السفلى', 'Basse-Saxe'],
   'Baden-Württemberg': ['بادن فورتمبيرغ', 'Bade-Wurtemberg'], Hessen: ['هيسن', 'Hesse'], 'Rheinland-Pfalz': ['راينلاند بفالز', 'Rhénanie-Palatinat'],
   Sachsen: ['ساكسونيا', 'Saxe'], Brandenburg: ['براندنبورغ', 'Brandebourg'], 'Schleswig-Holstein': ['شليسفيغ هولشتاين', 'Schleswig-Holstein'], Berlin: ['برلين', 'Berlin'],
@@ -158,7 +168,7 @@ function build(lang) {
   const gloss = (name) => (de ? null : job(name)?.[lang] ?? null);
   return {
     lang, dir, og, locale, t, n, euro, date, duration, school, region, gloss,
-    url: (path) => base + path,
+    url: (path) => base + localPath(lang, path),
     count: (x) => (ar ? arCount(x, ['عرض واحد', 'عرضان', 'عروض', 'عرضًا']) : lang === 'fr' ? `${n(x)} ${x === 1 ? 'offre' : 'offres'}` : `${n(x)} ${x === 1 ? 'Angebot' : 'Angebote'}`),
     range: (a, b) => iso(`${n(a)} – ${n(b)} €`),
     pay: (o) => (!o.pay ? null : o.pay.max_salary > o.pay.min_salary ? iso(`${n(Math.round(o.pay.min_salary))} – ${n(Math.round(o.pay.max_salary))} €`) : `${t.from} ${euro(o.pay.min_salary)}`),

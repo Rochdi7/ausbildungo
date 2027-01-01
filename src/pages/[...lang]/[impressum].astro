@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, OPERATOR, OPERATOR_READY } from '../../lib/site.mjs';
 import { langPaths, useLang } from '../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/impressum/');
 const L = useLang(Astro.url), { t } = L;
 const [mail, missing] = { ar: ['البريد الإلكتروني', 'بيانات الناشر غير مكتملة بعد.'], fr: ['E-mail', "Les informations sur l'éditeur manquent encore."], de: ['E-Mail', 'Die Angaben zum Betreiber fehlen noch.'] }[L.lang];
 ---

@@ -7,6 +7,7 @@ import { offers, professions, regions, cities, groupOf } from '../../../lib/data
 import { toHtml } from '../../../lib/text.mjs';
 import { offerTitle } from '../../../lib/titles.mjs';
 import { GUIDES } from '../../../lib/guides.mjs';
+import { COVERS } from '../../../lib/images.mjs';
 import { LANG_PARAMS, useLang } from '../../../lib/i18n.mjs';
 export const getStaticPaths = () => LANG_PARAMS.flatMap((lang) => offers.map((o) => ({ params: { lang, slug: o.slug }, props: { o } })));
 const { o } = Astro.props, L = useLang(Astro.url), { t } = L;
@@ -24,12 +25,13 @@ const facts = [
   [t.vacancies, o.vacancies], [t.posted, L.date(o.posted)], [t.deadline, L.date(o.deadline)],
 ].filter(([, v]) => v);
 const profName = profession && L.names(profession)[0];
+const picture = { src: `/covers/${o.sector}.svg`, width: 1000, height: 240, alt: COVERS[o.sector][L.lang], caption: `${t.trade[o.sector]}: ${[gloss ?? o.profession ?? o.title, o.city].filter(Boolean).join(L.lang === 'ar' ? '، ' : ', ')}`, description: COVERS[o.sector][L.lang] };
 ---
-<Base title={offerTitle(o, L.lang)} description={L.offerMeta(o)} canonical={o.canonical} index={o.index}
+<Base title={offerTitle(o, L.lang)} description={L.offerMeta(o)} canonical={o.canonical} index={o.index} picture={picture}
   crumbs={[...(profession ? [{ name: t.jobs, url: '/berufe/' }, { name: profName, url: profession.url }] : [{ name: t.offers, url: '/ausbildungen/' }]), { name: o.title, url: o.url }]}>
   <article>
     <header class="offer-head">
-      <div class="cover"><img class={`at${o.id % 3}`} src={`/covers/${o.sector}.svg`} width="1000" height="240" alt="" /></div>
+      <div class="cover"><img class={`at${o.id % 3}`} src={picture.src} width="1000" height="240" alt={picture.alt} /></div>
       <Logo offer={o} eager />
       <div><h1><bdi lang="de">{o.title}</bdi></h1><p><bdi>{[o.company, o.city].filter(Boolean).join(' · ')}</bdi></p></div>
     </header>

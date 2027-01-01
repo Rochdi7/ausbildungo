@@ -8,6 +8,8 @@ AddType font/woff2 .woff2
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # The build puts one permanent redirect per moved page here (src/lib/paths.mjs), straight to https and the bare domain
+  # OLD ADDRESSES
   # one address per page: www → bare domain, straight to https
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteCond %{REQUEST_URI} !^/\.well-known/

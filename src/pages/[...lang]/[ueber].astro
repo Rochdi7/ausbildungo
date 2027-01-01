@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { BRAND, OPERATOR } from '../../lib/site.mjs';
 import { langPaths, useLang } from '../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/ueber/');
 const L = useLang(Astro.url), { t } = L;
 const c = {
   ar: { meta: `ماذا يعرض ${BRAND}، ومن أين تأتي البيانات، وكيف تطلب الشركات حذف إعلاناتها.`,

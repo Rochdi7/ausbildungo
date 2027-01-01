@@ -19,7 +19,8 @@ export function sitemapPages({ dist = 'dist', store = 'data/pages.json', today =
       now[path] = { hash, date };
       const lastmod = html.match(/"dateModified":"([^"]+)"/)?.[1] ?? date;          // guides name their own date
       const links = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, href]) => ({ lang, url: href }));
-      return { url, links, ...(lastmod && { lastmod }) };
+      const picture = html.match(/<figure class="picture"><img src="([^"]+)"/)?.[1];          // the photo of a guide, for the image search
+      return { url, links, ...(lastmod && { lastmod }), ...(picture && { img: [{ url: new URL(picture, url).href }] }) };
     },
     save() { if (Object.keys(now).length) writeFileSync(store, JSON.stringify(now)); },
   };

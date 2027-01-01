@@ -1,6 +1,8 @@
 ---
-const { offer, eager = false } = Astro.props;
+import { logoOf } from '../lib/images.mjs';
+import { useLang } from '../lib/i18n.mjs';
+const { offer, eager = false } = Astro.props, { lang } = useLang(Astro.url);
 ---
 {offer.logo
-  ? <span class="logo"><img src={offer.logo.src} width={offer.logo.width} height={offer.logo.height} alt={`Logo ${offer.company ?? ''}`} loading={eager ? 'eager' : 'lazy'} decoding="async" /></span>
+  ? <span class="logo"><img src={offer.logo.src} width={offer.logo.width} height={offer.logo.height} alt={logoOf[lang](offer.company ?? offer.title)} loading={eager ? 'eager' : 'lazy'} decoding="async" /></span>
   : <span class="logo none" aria-hidden="true">{(offer.company ?? offer.title).replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase()}</span>}

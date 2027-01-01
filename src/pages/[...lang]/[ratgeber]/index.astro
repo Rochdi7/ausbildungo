@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import GuideCards from '../../../components/GuideCards.astro';
 import { BRAND } from '../../../lib/site.mjs';
 import { langPaths, useLang } from '../../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/ratgeber/');
 const { t } = useLang(Astro.url);
 ---
 <Base title={`${t.guideTitle} | ${BRAND}`} description={t.guideMeta} crumbs={[{ name: t.guide, url: '/ratgeber/' }]}>

@@ -6,7 +6,7 @@ import Icon from '../../components/Icon.astro';
 import { cities, facts, offers, regions } from '../../lib/data.mjs';
 import { BRAND } from '../../lib/site.mjs';
 import { langPaths, useLang } from '../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/orte/');
 const L = useLang(Astro.url), { t, n } = L;
 const top = cities.slice(0, 8).map((c) => ({ ...c, pay: facts(c.offers, L).find((f) => f.key === 'pay')?.value }));
 ---

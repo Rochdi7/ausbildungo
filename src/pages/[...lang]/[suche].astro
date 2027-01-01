@@ -4,15 +4,16 @@ import Search from '../../components/Search.astro';
 import OfferCard from '../../components/OfferCard.astro';
 import Icon from '../../components/Icon.astro';
 import { offers, regions } from '../../lib/data.mjs';
+import { COVERS, logoOf } from '../../lib/images.mjs';
 import { BRAND } from '../../lib/site.mjs';
 import { langPaths, useLang } from '../../lib/i18n.mjs';
-export const getStaticPaths = langPaths;
+export const getStaticPaths = () => langPaths('/suche/');
 const L = useLang(Astro.url), { t } = L;
 const states = regions.map((r) => [r.name, L.region(r.name)]).sort((a, b) => a[1].localeCompare(b[1], L.lang));
 // The card the script copies: every part must be there, whatever the stored offers contain
 const full = { id: 0, url: '/', title: 'Ausbildung', company: 'Firma', city: 'Berlin', profession: 'Koch/Köchin', start: 'August 2027', sector: 'food', pay: { min_salary: 1000, max_salary: 1000 }, logo: { src: '/brand/icon.svg', width: 160, height: 80 } };
 const trades = Object.entries(Object.groupBy(offers, (o) => o.sector)).map(([key, list]) => [key, list.length]).sort((a, b) => (a[0] === 'city') - (b[0] === 'city') || b[1] - a[1]);
-const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: t.searchFail, noPay: t.noPay, trade: t.trade, locale: L.locale };
+const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: t.searchFail, noPay: t.noPay, covers: Object.fromEntries(Object.entries(COVERS).map(([k, c]) => [k, c[L.lang]])), logo: logoOf[L.lang]('{x}'), locale: L.locale };
 ---
 <Base title={`${t.searchTitle} | ${BRAND}`} description={t.searchMeta} index={false} crumbs={[{ name: t.search, url: '/suche/' }]}>
   <section id="finder" data-text={JSON.stringify(text)}>
@@ -26,7 +27,7 @@ const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: 
       </div>
     </div>
     <h2 class="small">{t.trades}</h2>
-    <div class="trades" role="group" aria-label={t.trades}>{trades.map(([key, n]) => <button type="button" data-trade={key} aria-pressed="false"><img src={`/covers/${key}.svg`} width="1000" height="240" alt="" /><span>{t.trade[key]}</span><small>{L.n(n)}</small></button>)}</div>
+    <div class="trades" role="group" aria-label={t.trades}>{trades.map(([key, n]) => <button type="button" data-trade={key} aria-pressed="false"><img src={`/covers/${key}.svg`} width="1000" height="240" alt={COVERS[key][L.lang]} aria-hidden="true" /><span>{t.trade[key]}</span><small>{L.n(n)}</small></button>)}</div>
     <div class="find-bar"><p id="status" role="status"></p><button type="button" class="reset" id="reset" hidden>{t.reset}</button></div>
     <ul class="cards" id="results"></ul>
     <p class="more"><button type="button" class="btn" id="more" hidden>{t.more} <Icon name="down" /></button></p>
@@ -46,13 +47,13 @@ const text = { data: L.url('/search.json'), found: t.found, none: t.none, fail: 
   function fill([url, title, company, city, , , job, pay, start, logo, sector, at]: any[]) {
     const li = card.cloneNode(true) as HTMLElement, q = (s: string) => li.querySelector(s) as any;
     const put = (box: string, inner: string, value: string) => { if (value) q(inner).textContent = value; else q(box)?.remove(); };
-    q('.cover img').src = `/covers/${sector}.svg`; q('.cover img').className = `at${at}`; q('.cover img').alt = text.trade[sector] ?? '';
+    q('.cover img').src = `/covers/${sector}.svg`; q('.cover img').className = `at${at}`; q('.cover img').alt = text.covers[sector] ?? '';
     q('.name a').href = url; q('.name bdi').replaceChildren(...breakable(title).flatMap((part, i) => (i ? [document.createElement('wbr'), part] : [part])));
     put('.by', '.by bdi', company); put('.pin', '.pin bdi', city); put('.job', '.job bdi', job);
     if (start) q('.start').lastChild.textContent = start; else q('.start')?.remove();
     if (pay) q('.pay span').textContent = pay;
     else { const no = document.createElement('span'); no.className = 'nopay'; no.textContent = text.noPay; q('.pay').replaceWith(no); }
-    if (logo) { const img = q('.logo img'); img.src = logo; img.alt = `Logo ${company}`; img.width = 160; img.height = 80; }
+    if (logo) { const img = q('.logo img'); img.src = logo; img.alt = text.logo.replace('{x}', () => company); img.width = 160; img.height = 80; }
     else { q('.logo').className = 'logo none'; q('.logo').textContent = (company || title).replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase(); q('.logo').ariaHidden = 'true'; }
     return li;
   }

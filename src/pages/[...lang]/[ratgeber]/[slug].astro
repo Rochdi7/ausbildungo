@@ -5,17 +5,19 @@ import { GUIDES, inline } from '../../../lib/guides.mjs';
 import { payBySector } from '../../../lib/data.mjs';
 import { formatDate } from '../../../lib/text.mjs';
 import { BRAND } from '../../../lib/site.mjs';
-import { LANG_PARAMS, useLang } from '../../../lib/i18n.mjs';
-export const getStaticPaths = () => LANG_PARAMS.flatMap((lang) => GUIDES.map((g) => ({ params: { lang, slug: g.slug }, props: { g } })));
+import { PHOTOS } from '../../../lib/images.mjs';
+import { LANG_PARAMS, pathParams, useLang } from '../../../lib/i18n.mjs';
+export const getStaticPaths = () => LANG_PARAMS.flatMap((lang) => GUIDES.map((g) => ({ params: pathParams(lang, g.url), props: { g } })));
 const { g } = Astro.props, L = useLang(Astro.url), { t } = L, c = g[L.lang];
 const html = (s) => inline(s, L.url);
 const table = (block) => (block.sectors ? { head: block.sectors, rows: payBySector(L).map((s) => [t.trade[s.key], s.value, L.n(s.n)]) } : block);
 const id = (i) => `teil-${i + 1}`;
-const picture = `/articles/${g.picture}-${L.lang}.jpg`;
+const [shows, caption] = PHOTOS[g.picture][L.lang];
+const picture = { src: `/articles/${g.picture}-${L.lang}.jpg`, width: 1200, height: 630, alt: `${c.title} ${shows}.`, caption, description: `${shows}. ${c.short}` };
 ---
-<Base title={`${c.seo} | ${BRAND}`} description={c.meta} crumbs={[{ name: t.guide, url: '/ratgeber/' }, { name: c.title, url: g.url }]} article={{ headline: c.title, date: g.checked }} image={picture}>
+<Base title={`${c.seo} | ${BRAND}`} description={c.meta} crumbs={[{ name: t.guide, url: '/ratgeber/' }, { name: c.title, url: g.url }]} article={{ headline: c.title, date: g.checked }} picture={picture}>
   <article class="guide">
-    <img class="picture" src={picture} width="1200" height="630" alt={c.title} fetchpriority="high" />
+    <figure class="picture"><img src={picture.src} width={picture.width} height={picture.height} alt={picture.alt} fetchpriority="high" /><figcaption>{caption}</figcaption></figure>
     <div class="panel prose">
       <h1>{c.title}</h1><p class="stand">{t.checked(L.date(formatDate(g.checked)))}</p>
       <p class="intro" set:html={html(c.intro)} />

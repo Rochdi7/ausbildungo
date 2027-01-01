@@ -1,9 +1,10 @@
 ---
 import { GUIDES } from '../lib/guides.mjs';
 import { useLang } from '../lib/i18n.mjs';
+import { PHOTOS } from '../lib/images.mjs';
 import Icon from './Icon.astro';
 // news: also the articles on current topics
 const L = useLang(Astro.url), { h: H = 'h3', not, news = false } = Astro.props;
 ---
-<ul class="guides">{GUIDES.filter((g) => g.slug !== not && (news || !g.news)).map((g) => <li class:list={{ news: g.news }}><img src={`/articles/${g.picture}.webp`} width="900" height="420" alt={g[L.lang].title} aria-hidden="true" loading="lazy" decoding="async" />
+<ul class="guides">{GUIDES.filter((g) => g.slug !== not && (news || !g.news)).map((g) => <li class:list={{ news: g.news }}><img src={`/articles/${g.picture}.webp`} width="900" height="420" alt={PHOTOS[g.picture][L.lang][0]} loading="lazy" decoding="async" />
   <div><H><a href={L.url(g.url)}>{g[L.lang].title}</a></H><p>{g[L.lang].short}</p><span class="see">{L.t.read}<Icon name="arrow" /></span></div></li>)}</ul>

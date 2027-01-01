@@ -4,8 +4,8 @@ import OfferList from '../../../components/OfferList.astro';
 import Pages from '../../../components/Pages.astro';
 import { offers } from '../../../lib/data.mjs';
 import { BRAND } from '../../../lib/site.mjs';
-import { LANG_PARAMS, useLang } from '../../../lib/i18n.mjs';
-export const getStaticPaths = ({ paginate }) => LANG_PARAMS.flatMap((lang) => paginate(offers, { params: { lang }, pageSize: 48 }));
+import { LANG_PARAMS, pathParams, useLang } from '../../../lib/i18n.mjs';
+export const getStaticPaths = ({ paginate }) => LANG_PARAMS.flatMap((lang) => paginate(offers, { params: pathParams(lang, '/ausbildungen/'), pageSize: 48 }));
 const { page } = Astro.props, L = useLang(Astro.url), { t } = L;
 const suffix = page.currentPage > 1 ? t.pageSuffix(page.currentPage) : '';
 ---
